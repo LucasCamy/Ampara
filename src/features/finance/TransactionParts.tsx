@@ -1,7 +1,9 @@
 import { Layers, MoreHorizontal, Repeat } from 'lucide-react'
 import { CATEGORIES } from '../../components/categories'
+import { IdentityIcon } from '../../components/identity'
 import { StatusBadge } from '../../components/ui'
 import { formatCents } from '../../domain/format'
+import { TX_COLOR } from '../../domain/identity'
 import { daysOverdue, isOverdue, txBadge } from '../../domain/ledger'
 import type { Transaction } from '../../domain/types'
 import { ui } from '../../store/ui'
@@ -11,7 +13,7 @@ export function TxHeader({ tx, masked, readOnly }: { tx: Transaction; masked?: b
   return (
     <div className="-mt-1 -mr-1 flex items-start justify-between gap-2">
       <p className="flex min-w-0 items-center gap-2 pt-1 text-[15px] font-semibold text-ink">
-        <C.icon size={18} aria-hidden className="shrink-0 text-muted" />
+        <IdentityIcon color={TX_COLOR[tx.category]} icon={C.icon} size="sm" />
         <span className="truncate">{masked ? 'Item reservado' : tx.description}</span>
       </p>
       <span className="flex shrink-0 items-center">

@@ -1,11 +1,15 @@
 import { CalendarPlus, CircleCheck, CircleDashed, Droplet, Heart, HeartHandshake, Inbox, ListPlus, Mail, MoveRight, Sun, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { CATEGORIES } from '../../components/categories'
 import { TaskRow } from '../../components/domain'
+import { EVENT_ICON, IdentityIcon } from '../../components/identity'
 import { Button, cx, EditButton, EmptyState, OwnerTag, PeriodNav, SectionHeader, Segmented, StatusBadge, Title } from '../../components/ui'
 import { addDays, dayOfMonth, monthGrid, monthName, parseDateKey, relativeDayLabel, toDateKey, weekDays, weekdayLong, weekdayShort } from '../../domain/dates'
 import { formatCents } from '../../domain/format'
 import { agendaMarks, marksForScope, type DayMark, type MarkKind } from '../../domain/agenda'
-import { isScheduledOn } from '../../domain/medication'
+import { careLook } from '../../domain/care'
+import { EVENT_COLOR, TX_COLOR } from '../../domain/identity'
+import { isScheduledOn, logId } from '../../domain/medication'
 import { visibleTransactions } from '../../domain/privacy'
 import { dayLoad, filterTasks, inboxTasks, matchesScope, tasksForDay, type DayLoad, type ScopeFilter } from '../../domain/tasks'
 import { eventsVisibleTo } from '../../domain/today'
@@ -13,6 +17,7 @@ import type { CalendarEvent, DateKey, Medication, Transaction } from '../../doma
 import { postponeTask, scheduleTaskToday, sendTaskToPartner, toggleTask } from '../../store/actions'
 import { useNow } from '../../store/clock'
 import { useData } from '../../store/data'
+import { CARE_ICON_MAP } from '../routines/CareCard'
 import { ownerLabel, possessive, toneOf, useIsSolo, usePeople } from '../../store/hooks'
 import { ui, useUi, type AgendaView } from '../../store/ui'
 
@@ -202,6 +207,7 @@ function EventRow({ e }: { e: CalendarEvent }) {
   const kind = e.kind === 'HEALTH' ? 'Saúde / remédio' : e.kind === 'BILL' ? 'Conta que vence' : 'Compromisso'
   return (
     <div className="flex items-start gap-3 rounded-[16px] border border-line bg-surface p-3" data-testid="event-row">
+      <IdentityIcon color={EVENT_COLOR[e.kind]} icon={EVENT_ICON[e.kind]} />
       <div className="min-w-0 flex-1">
         <p className="font-data text-[13px] text-muted">
           {e.start} a {e.end}
@@ -221,6 +227,24 @@ function EventRow({ e }: { e: CalendarEvent }) {
   )
 }
 
+/** Remédio ou rotina na agenda, com a cor do cartão de Cuidados; preenchido quando foi feito */
+function DoseLine({ med, day, time }: { med: Medication; day: DateKey; time: string }) {
+  const meds = useData((s) => s.meds)
+  const log = useData((s) => s.medLogs[logId(med.id, day, time)])
+  const done = log?.status === 'TAKEN'
+  const look = careLook(med, Object.values(meds))
+  const routine = med.kind === 'ROUTINE'
+  return (
+    <div className={cx('care-card flex items-center gap-3 p-2.5', done ? 'ledger-ok' : 'ledger-dashed')} data-care={look.color} data-filled={done ? true : undefined} data-testid="agenda-dose">
+      <IdentityIcon color={look.color} icon={CARE_ICON_MAP[look.icon]} />
+      <p className="care-soft min-w-0 flex-1 text-[15px] break-words text-ink">
+        {med.name} <span className="text-muted">({routine ? 'rotina' : 'remédio'})</span>
+      </p>
+      {done ? <StatusBadge kind="ok">{routine ? 'Feito' : 'Tomado'}</StatusBadge> : null}
+    </div>
+  )
+}
+
 /** O dia em uma lista só: primeiro o que tem hora, em ordem; depois o que pode ser feito a qualquer momento */
 function DayView({ day, today, tasks, events, bills, meds, marks }: ViewData & { day: DateKey; today: DateKey }) {
   const dayMarks = marks.filter((m) => m.date === day)
@@ -235,11 +259,7 @@ function DayView({ day, today, tasks, events, bills, meds, marks }: ViewData & {
         m.times.map((t) => ({
           key: `${m.id}${t}`,
           time: t,
-          node: (
-            <p className="ledger-dashed rounded-[14px] bg-surface px-3 py-2.5 text-[15px] break-words text-ink">
-              {m.name} <span className="text-muted">({m.kind === 'ROUTINE' ? 'rotina' : 'remédio'})</span>
-            </p>
-          ),
+          node: <DoseLine med={m} day={day} time={t} />,
         })),
       ),
     ...dayTasks
@@ -302,7 +322,8 @@ function DayView({ day, today, tasks, events, bills, meds, marks }: ViewData & {
             ))}
             {dayBills.map((b) => (
               <li key={b.id} className="ledger-dashed flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-surface p-3">
-                <span className="text-[15px] font-semibold text-ink">Vence: {b.description}</span>
+                <IdentityIcon color={TX_COLOR[b.category]} icon={CATEGORIES[b.category].icon} />
+                <span className="min-w-0 flex-1 text-[15px] font-semibold break-words text-ink">Vence: {b.description}</span>
                 <StatusBadge kind="pending">
                   <span className="font-data whitespace-nowrap">{formatCents(b.amountCents)}</span> previsto
                 </StatusBadge>
@@ -377,9 +398,12 @@ function WeekView({ day, today, tasks, events, bills, marks }: ViewData & { day:
                 type="button"
                 onClick={() => ui.openSheet('event', { id: e.id })}
                 aria-label={`Editar compromisso ${e.title}, ${e.start}`}
-                className="press hoverable min-h-11 min-w-0 rounded-[12px] bg-subtle px-2 py-1.5 text-left text-[13px] break-words text-ink"
+                className="press hoverable flex min-h-11 min-w-0 items-center gap-2 rounded-[12px] bg-subtle px-2 py-1.5 text-left text-[13px] text-ink"
               >
-                <span className="font-data text-muted">{e.start}</span> {e.title}
+                <IdentityIcon color={EVENT_COLOR[e.kind]} icon={EVENT_ICON[e.kind]} size="sm" />
+                <span className="min-w-0 break-words">
+                  <span className="font-data text-muted">{e.start}</span> {e.title}
+                </span>
               </button>
             ))}
             {bs.map((b) => (
@@ -552,8 +576,9 @@ function MonthView({ day, today, onPick, tasks, events, bills, marks }: ViewData
               <EventRow key={e.id} e={e} />
             ))}
             {selectedBills.map((b) => (
-              <div key={b.id} className="ledger-dashed flex items-center justify-between gap-2 rounded-[16px] bg-surface p-3">
-                <span className="text-[15px] font-semibold text-ink">Vence: {b.description}</span>
+              <div key={b.id} className="ledger-dashed flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-surface p-3">
+                <IdentityIcon color={TX_COLOR[b.category]} icon={CATEGORIES[b.category].icon} />
+                <span className="min-w-0 flex-1 text-[15px] font-semibold break-words text-ink">Vence: {b.description}</span>
                 <StatusBadge kind="pending">
                   <span className="font-data whitespace-nowrap">{formatCents(b.amountCents)}</span> previsto
                 </StatusBadge>

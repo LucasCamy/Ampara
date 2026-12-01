@@ -1,6 +1,8 @@
 import { firstName } from '../../domain/format'
 import { Cake, Gift, Heart, Lock, PartyPopper, Plus, ShoppingBag, Star, type LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
+import { IdentityIcon } from '../../components/identity'
+import { DATE_COLOR } from '../../domain/identity'
 import { Button, cx, EditButton, EmptyState, SectionHeader, StatusBadge } from '../../components/ui'
 import { toDateKey } from '../../domain/dates'
 import { datesToRemind, describeUpcoming, giftsFor, upcomingDates, whenLabel, type UpcomingDate } from '../../domain/specialDates'
@@ -60,9 +62,7 @@ export function DatesGiftsSection() {
               const soon = u.inDays <= 7
               return (
                 <li key={u.item.id} className={cx('card flex items-center gap-3 p-3', soon ? 'ledger-solid' : 'ledger-dashed')} data-testid="special-row" data-soon={soon}>
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-subtle text-couple">
-                    <Icon size={20} aria-hidden />
-                  </span>
+                  <IdentityIcon color={DATE_COLOR[u.item.kind]} icon={Icon} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-bold break-words text-ink">{describeUpcoming(u, nameOf(u))}</p>
                     <p className="text-[13px] text-muted">
@@ -107,14 +107,23 @@ export function DatesGiftsSection() {
 
 function GiftRow({ gift, dateTitle }: { gift: GiftIdea; dateTitle?: string }) {
   return (
-    <li className={cx('card p-3', gift.status === 'IDEA' ? 'ledger-dashed' : 'ledger-solid')} data-testid="gift-row" data-status={gift.status}>
-      <div className="-mt-1 -mr-1 flex items-start gap-2">
-        <div className="min-w-0 flex-1 pt-1">
+    <li
+      className={cx('care-card p-3', gift.status === 'IDEA' ? 'ledger-dashed' : 'ledger-solid')}
+      data-care="violeta"
+      data-filled={gift.status === 'GIVEN' ? true : undefined}
+      data-testid="gift-row"
+      data-status={gift.status}
+    >
+      <div className="-mt-1 -mr-1 flex items-start gap-3">
+        <span className="mt-1">
+          <IdentityIcon color="violeta" icon={Gift} />
+        </span>
+        <div className="care-soft min-w-0 flex-1 pt-1">
           <p className={cx('text-[15px] font-bold break-words text-ink', gift.status === 'GIVEN' && 'text-muted line-through decoration-1')}>{gift.title}</p>
           {gift.note ? <p className="text-[13px] break-words text-muted">{gift.note}</p> : null}
           {dateTitle ? <p className="mt-0.5 text-[12px] font-semibold text-couple">Para: {dateTitle}</p> : null}
         </div>
-        <EditButton label={`Editar ideia ${gift.title}`} onClick={() => ui.openSheet('gift', { id: gift.id })} testId="gift-edit" />
+        <span className="care-text"><EditButton label={`Editar ideia ${gift.title}`} onClick={() => ui.openSheet('gift', { id: gift.id })} testId="gift-edit" /></span>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {gift.status === 'IDEA' ? (

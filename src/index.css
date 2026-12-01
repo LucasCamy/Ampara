@@ -137,7 +137,7 @@
   }
 
 
-  /* Cartões de Cuidados: a cor identifica o item e preenche o cartão quando está feito */
+  /* Cor de identificação (Cuidados e demais telas): identifica o item e preenche o cartão quando está feito */
   [data-care='azul'] {
     --care-fill: var(--care-azul-fill);
     --care-mark: var(--care-azul-mark);
@@ -184,10 +184,15 @@
     opacity: 0.28;
     transform: scaleY(0.4);
   }
-  .care-card[data-state='TAKEN']::before {
+  /* enchimento proporcional (caixinhas): tom fraco para o texto continuar legível */
+  .care-card[data-level]::before {
+    opacity: 0.22;
+    transform: scaleY(var(--care-level));
+  }
+  .care-card[data-filled]::before {
     transform: scaleY(1);
   }
-  .care-card[data-state='TAKEN'] {
+  .care-card[data-filled] {
     border-color: var(--care-mark);
   }
   .care-icon {
@@ -198,7 +203,7 @@
     background: var(--care-fill);
     color: var(--care-on);
   }
-  .care-card[data-state='TAKEN'] > div > .care-icon {
+  .care-card[data-filled] .care-icon {
     background: var(--surface);
   }
 
@@ -266,10 +271,12 @@
 }
 
 /* fora das camadas: precisa vencer text-ink e text-muted dentro do cartão */
-.care-card[data-state='SNOOZED_WATER'] .care-soft {
+.care-card[data-state='SNOOZED_WATER'] .care-soft,
+.care-card[data-level]:not([data-filled]) .care-soft {
   color: var(--ink);
 }
-.care-card[data-state='TAKEN'] :is(.care-text, .care-soft),
-.care-card[data-state='TAKEN'] .care-text > button {
+.care-card[data-filled] :is(.care-text, .care-soft),
+.care-card[data-filled] .care-text > button,
+.care-card[data-filled] .care-soft :not([data-status], [data-status] *) {
   color: var(--care-on);
 }

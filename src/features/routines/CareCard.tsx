@@ -47,7 +47,7 @@ export function CareCard({
   const look = careLook(med, Object.values(meds))
   const Icon = CARE_ICON_MAP[look.icon]
   return (
-    <li className={cx('care-card flex min-w-0 flex-col gap-2 p-3', className)} data-testid={testId} data-med={med.name} data-care={look.color} data-state={state}>
+    <li className={cx('care-card flex min-w-0 flex-col gap-2 p-3', className)} data-testid={testId} data-med={med.name} data-care={look.color} data-state={state} data-filled={state === 'TAKEN' ? true : undefined}>
       <div className="flex items-center gap-2">
         <span className="care-icon inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]">
           <Icon size={22} aria-hidden />

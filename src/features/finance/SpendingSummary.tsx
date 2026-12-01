@@ -1,8 +1,10 @@
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo } from 'react'
 import { CATEGORIES } from '../../components/categories'
+import { IdentityIcon } from '../../components/identity'
 import { cx, SectionHeader } from '../../components/ui'
 import { formatCents } from '../../domain/format'
+import { TX_COLOR } from '../../domain/identity'
 import { monthTitle, shiftMonth } from '../../domain/ledger'
 import { categorySummary } from '../../domain/summary'
 import type { Transaction } from '../../domain/types'
@@ -71,9 +73,9 @@ export function SpendingSummary({
               const C = CATEGORIES[r.category]
               return (
                 <li key={r.category} data-testid="spend-row" data-category={r.category}>
-                  <div className="flex items-baseline justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <span className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-ink">
-                      <C.icon size={16} aria-hidden className="shrink-0 text-muted" />
+                      <IdentityIcon color={TX_COLOR[r.category]} icon={C.icon} size="sm" />
                       <span className="truncate">{C.label}</span>
                     </span>
                     <span className="shrink-0 text-[14px] text-ink">

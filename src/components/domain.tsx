@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { formatClock, formatDuration } from '../domain/format'
 import type { DoseView } from '../domain/medication'
 import { minutesLate } from '../domain/medication'
+import { EFFORT_COLOR } from '../domain/identity'
 import type { DoseItem } from '../domain/today'
 import type { Task } from '../domain/types'
 import { postponeTask, sendTaskToPartner, snoozeDose, takeDose, toggleTask } from '../store/actions'
@@ -143,7 +144,9 @@ export function TaskRow({
     <li
       data-testid="task-row"
       data-task-title={task.title}
-      className={cx('rounded-[18px] bg-surface p-2', done ? 'ledger-ok' : 'border border-line')}
+      data-care={EFFORT_COLOR[task.effort]}
+      data-filled={done ? true : undefined}
+      className={cx('care-card p-2', done ? 'ledger-ok' : 'border border-line')}
     >
       <div className="flex items-start gap-2">
         <button
@@ -152,7 +155,7 @@ export function TaskRow({
           aria-checked={done}
           aria-label={done ? `Reabrir: ${task.title}` : `Concluir: ${task.title}`}
           onClick={() => toggleTask(task.id)}
-          className={cx('press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]', done ? 'text-ok' : 'text-muted hoverable')}
+          className="press care-icon inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"
         >
           {done ? (
             <CircleCheck size={28} strokeWidth={2.4} aria-hidden />
@@ -160,7 +163,7 @@ export function TaskRow({
             <CircleDashed size={28} aria-hidden />
           )}
         </button>
-        <div className="min-w-0 flex-1 py-1.5">
+        <div className="care-soft min-w-0 flex-1 py-1.5">
           <p className={cx('text-[15px] leading-snug font-semibold break-words', done ? 'text-muted' : 'text-ink')}>{task.title}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <OwnerTag tone={toneOf(task.assignedTo)}>{ownerLabel(task.assignedTo, viewer, partner)}</OwnerTag>

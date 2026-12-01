@@ -1,10 +1,12 @@
 import { Minus, PiggyBank, Plus } from 'lucide-react'
-import { useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { IdentityIcon } from '../../components/identity'
+import { colorByIndex } from '../../domain/identity'
 import { Button, cx, EditButton, EmptyState, FieldError, SectionHeader, StatusBadge } from '../../components/ui'
 import { toDateKey } from '../../domain/dates'
 import { digitsToCents, formatCents } from '../../domain/format'
 import { goalView } from '../../domain/together'
-import type { SavingsGoal } from '../../domain/types'
+import type { CareColor, SavingsGoal } from '../../domain/types'
 import { useNow } from '../../store/clock'
 import { useData } from '../../store/data'
 import { useIsSolo, usePeople } from '../../store/hooks'
@@ -83,8 +85,8 @@ export function GoalsSection() {
         <EmptyState icon={PiggyBank} title="Nenhuma caixinha." text={isSolo ? 'Viagem, reserva, casa nova: guarde aos poucos e acompanhe quanto falta.' : 'Viagem, reserva, casa nova: guardem juntos e vejam quanto falta.'} />
       ) : (
         <ul className="flex flex-col gap-3">
-          {list.map((g) => (
-            <GoalCard key={g.id} goal={g} />
+          {list.map((g, i) => (
+            <GoalCard key={g.id} goal={g} color={colorByIndex(i)} />
           ))}
         </ul>
       )}
@@ -92,23 +94,37 @@ export function GoalsSection() {
   )
 }
 
-function GoalCard({ goal }: { goal: SavingsGoal }) {
+function GoalCard({ goal, color }: { goal: SavingsGoal; color: CareColor }) {
   const isSolo = useIsSolo()
   const today = toDateKey(useNow())
   const v = goalView(goal, today)
   const [cents, setCents] = useState(0)
   const tone = v.done ? 'ok' : v.overdue ? 'warn' : 'action'
   return (
-    <li className={cx('card p-4', v.done ? 'ledger-ok' : 'ledger-solid')} data-testid="goal-card" data-goal={goal.title}>
-      <div className="-mt-1 -mr-1 flex items-start gap-2">
-        <div className="min-w-0 flex-1 pt-1">
+    <li
+      className={cx('care-card p-4', v.done ? 'ledger-ok' : 'ledger-solid')}
+      data-care={color}
+      data-filled={v.done ? true : undefined}
+      // o cartão enche na proporção do que já foi guardado
+      data-level={v.done ? undefined : true}
+      style={{ '--care-level': Math.min(1, v.ratio) } as CSSProperties}
+      data-testid="goal-card"
+      data-goal={goal.title}
+    >
+      <div className="-mt-1 -mr-1 flex items-start gap-3">
+        <span className="mt-1">
+          <IdentityIcon color={color} icon={PiggyBank} />
+        </span>
+        <div className="care-soft min-w-0 flex-1 pt-1">
           <p className="text-[16px] font-bold break-words text-ink">{goal.title}</p>
           <p className="text-[14px] text-muted">
             <span className="font-data font-semibold whitespace-nowrap text-ink">{formatCents(goal.savedCents)}</span> de{' '}
             <span className="font-data whitespace-nowrap">{formatCents(goal.targetCents)}</span> · {isSolo ? 'sua meta' : 'casal'}
           </p>
         </div>
-        <EditButton label={`Editar caixinha ${goal.title}`} onClick={() => ui.openSheet('goal', { id: goal.id })} testId="goal-edit" />
+        <span className="care-text">
+          <EditButton label={`Editar caixinha ${goal.title}`} onClick={() => ui.openSheet('goal', { id: goal.id })} testId="goal-edit" />
+        </span>
       </div>
       <div
         className="mt-2 h-2 overflow-hidden rounded-full bg-subtle"
@@ -120,7 +136,7 @@ function GoalCard({ goal }: { goal: SavingsGoal }) {
       >
         <div className={cx('h-full rounded-full', FILL[tone])} style={{ width: `${Math.max(2, v.ratio * 100)}%` }} />
       </div>
-      <div className="mt-2 text-[13px] text-muted" data-testid="goal-status">
+      <div className="care-soft mt-2 text-[13px] text-muted" data-testid="goal-status">
         {v.done ? (
           <StatusBadge kind="ok">Meta batida</StatusBadge>
         ) : (

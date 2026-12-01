@@ -1,6 +1,8 @@
 import { ChevronDown, ChevronRight, CircleDashed, Lightbulb, MessageSquareText } from 'lucide-react'
 import { useState } from 'react'
+import { areaIcon, IdentityIcon } from '../../components/identity'
 import { Button, cx, EmptyState } from '../../components/ui'
+import { AREA_COLOR, areaKey } from '../../domain/identity'
 import type { AreaNode } from '../../domain/ideasView'
 import { confirmTopic } from '../../store/ideaActions'
 import { ui } from '../../store/ui'
@@ -28,7 +30,8 @@ export function OutlineView({ tree }: { tree: AreaNode[] }) {
               data-testid={`outline-area-${area.id}`}
             >
               {expanded ? <ChevronDown size={20} aria-hidden className="shrink-0 text-muted" /> : <ChevronRight size={20} aria-hidden className="shrink-0 text-muted" />}
-              <span className="min-w-0 flex-1 text-[16px] font-bold text-ink">{area.name}</span>
+              <IdentityIcon color={AREA_COLOR[areaKey(area.id)] ?? 'ardosia'} icon={areaIcon(areaKey(area.id))} />
+              <span className="min-w-0 flex-1 text-[16px] font-bold break-words text-ink">{area.name}</span>
               <span className="font-data shrink-0 text-[14px] text-muted">{ideaCount} {ideaCount === 1 ? 'ideia' : 'ideias'}</span>
             </button>
             {expanded ? (

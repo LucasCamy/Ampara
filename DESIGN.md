@@ -52,6 +52,13 @@ Feito preenche o cartão (`--care-<cor>-fill` com texto `--care-on`), "pegando �
 Os cartões não mudam de lugar ao confirmar. "Últimos 7 dias" não é sequência: pulado, dia fora da agenda,
 dias antes do primeiro registro e o hoje em aberto não contam contra a pessoa.
 
+### Nas outras telas
+
+A mesma paleta identifica tarefas (pelo esforço), compromissos (pelo tipo), compras e gastos (pela categoria),
+datas, presentes, caixinhas e áreas das Ideias. Tarefa, compra marcada, dose na Agenda, presente entregue e
+caixinha batida preenchem o cartão; a caixinha em andamento enche na proporção do valor, em tom fraco.
+O Hoje mostra "X de Y do seu dia" (some no modo sobrecarga). Dinheiro previsto ou pago continua só no traço.
+
 | Cor | Texto no cartão feito (claro) | Ícone sobre subtle (claro) | Texto no cartão feito (escuro) | Ícone sobre subtle (escuro) |
 |---|---|---|---|---|
 | azul | 13,55 | 6,24 | 10,42 | 8,10 |

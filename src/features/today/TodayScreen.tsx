@@ -1,10 +1,14 @@
 import { firstName } from '../../domain/format'
-import { CalendarClock, ChevronDown, ChevronUp, Coffee, HandHeart, HeartHandshake, Inbox, LifeBuoy, ListPlus, Package, Pill, Sparkles, Sunrise } from 'lucide-react'
+import { ChevronDown, ChevronUp, Coffee, HandHeart, HeartHandshake, Inbox, LifeBuoy, ListPlus, Sparkles, Sunrise } from 'lucide-react'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { CATEGORIES } from '../../components/categories'
 import { DoseActions, DoseStatus, doseBorder, TaskRow } from '../../components/domain'
+import { EVENT_ICON, IdentityIcon } from '../../components/identity'
 import { Button, cx, EmptyState, OwnerTag, SectionHeader, Segmented, StatusBadge, Title } from '../../components/ui'
 import { greeting, toDateKey } from '../../domain/dates'
 import { formatCents, plural } from '../../domain/format'
+import { careLook } from '../../domain/care'
+import { dayProgress, EVENT_COLOR, TX_COLOR } from '../../domain/identity'
 import { stockDaysLeft } from '../../domain/medication'
 import { visibleTransactions } from '../../domain/privacy'
 import { filterTasks, leftoverTasks, tasksForDay, type ScopeFilter } from '../../domain/tasks'
@@ -16,6 +20,7 @@ import { useData } from '../../store/data'
 import { possessive, useIsSolo, usePeople } from '../../store/hooks'
 import { ui } from '../../store/ui'
 import { CycleTodayCards } from '../cycle/CycleSection'
+import { CARE_ICON_MAP } from '../routines/CareCard'
 import { PackTodayCards } from '../routines/PackInfo'
 import { SpecialDatesTodayCards } from '../us/DatesGiftsSection'
 import { ComfortList, MyMoodCard, PartnerMoodCard } from '../us/MoodSection'
@@ -52,6 +57,7 @@ export function TodayScreen() {
       doses: myDoses,
       next: nextAction(myDoses, events, todayTasks.filter((t) => t.assignedTo === viewer || t.assignedTo === null), now),
       todayTasks,
+      progress: dayProgress(myDoses, todayTasks.filter((t) => t.assignedTo === viewer || t.assignedTo === null)),
       leftovers: leftoverTasks(visible.filter((t) => t.assignedTo === viewer || t.assignedTo === null), today),
       upcoming: upcomingEvents(events, now),
       alerts: isSolo ? [] : partnerDelayAlerts(state, viewer, now),
@@ -74,6 +80,19 @@ export function TodayScreen() {
   const header = (
     <div className="mb-5 flex flex-col gap-2">
       <Title anchor={`${greeting(now)}, ${firstName(me.displayName)}.`} rest={overload ? 'Só uma coisa por vez.' : undefined} />
+      {/* quanto do meu dia já foi; no modo sobrecarga não se mostra conta */}
+      {!overload && d.progress.total ? (
+        <div data-testid="day-progress">
+          <p className="text-[14px] text-muted">
+            <span className="font-data font-semibold text-ink">{d.progress.done}</span> de <span className="font-data">{d.progress.total}</span> do seu dia {d.progress.total === 1 ? 'feito' : 'feitos'}
+          </p>
+          <div aria-hidden className="mt-1.5 flex gap-1">
+            {Array.from({ length: d.progress.total }, (_, i) => (
+              <span key={i} className={cx('h-2 min-w-0 flex-1 rounded-full', i < d.progress.done ? 'bg-ink' : 'border border-dashed border-line-strong')} />
+            ))}
+          </div>
+        </div>
+      ) : null}
       {/* atalhos do dia lado a lado, mesma altura */}
       <div className="flex flex-wrap gap-2">
         <DayListenButton state={state} viewer={viewer} now={now} />
@@ -324,6 +343,7 @@ export function TodayScreen() {
 
 function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; overload: boolean }) {
   const now = useNow()
+  const meds = useData((s) => s.meds)
   const big = overload ? 'lg' : 'md'
   if (next.kind === 'dose') {
     const { med, log, view } = next.dose
@@ -335,9 +355,7 @@ function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; over
           <DoseStatus dose={next.dose} now={now} />
         </div>
         <div className="mt-2.5 flex items-start gap-3">
-          <span className="mt-0.5 hidden h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-subtle text-ink sm:inline-flex">
-            <Pill size={22} aria-hidden />
-          </span>
+          <IdentityIcon color={careLook(med, Object.values(meds)).color} icon={CARE_ICON_MAP[careLook(med).icon]} />
           <div className="min-w-0">
             <h2 id="agora-title" className="text-[18px] leading-tight font-bold text-ink sm:text-[20px]">
               <span className="font-data">{log.scheduledTime}</span> · {med.name}
@@ -365,9 +383,7 @@ function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; over
       <section className="module ledger-dashed p-4 sm:p-6" data-testid="now-card">
         <p className="text-[12px] font-bold text-muted">Agora · próxima ação</p>
         <div className="mt-3 flex items-start gap-3">
-          <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-subtle text-ink">
-            <CalendarClock size={22} aria-hidden />
-          </span>
+          <IdentityIcon color={EVENT_COLOR[event.kind]} icon={EVENT_ICON[event.kind]} />
           <div>
             <h2 className="text-[20px] leading-tight font-bold text-ink">{event.title}</h2>
             <p className="mt-1 text-[14px] text-muted">
@@ -430,7 +446,7 @@ function BillRow({ bill }: { bill: Transaction }) {
   const today = toDateKey(useNow())
   return (
     <li className="flex items-center gap-3 rounded-[18px] bg-surface p-3 ledger-dashed">
-      <Package size={20} aria-hidden className="shrink-0 text-warn" />
+      <IdentityIcon color={TX_COLOR[bill.category]} icon={CATEGORIES[bill.category].icon} />
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-semibold text-ink">Pagar {bill.description.toLowerCase()}</p>
         <p className="text-[13px] text-muted">
@@ -446,6 +462,7 @@ function BillRow({ bill }: { bill: Transaction }) {
 }
 
 function Timeline({ doses, events, now }: { doses: DoseItem[]; events: ReturnType<typeof upcomingEvents>; now: Date }) {
+  const meds = useData((s) => s.meds)
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const items = [
     ...doses
@@ -455,8 +472,11 @@ function Timeline({ doses, events, now }: { doses: DoseItem[]; events: ReturnTyp
         const t = (h ?? 0) * 60 + (m ?? 0)
         return t >= nowMin - 60 && t <= nowMin + 240
       })
-      .map((d) => ({ key: d.log.id, time: d.log.scheduledTime, title: d.med.name, kind: d.med.kind === 'ROUTINE' ? 'Rotina' : 'Remédio', dashed: true })),
-    ...events.map((e) => ({ key: e.id, time: e.start, title: e.title, kind: e.kind === 'COUPLE' ? 'Do casal' : e.kind === 'HEALTH' ? 'Saúde' : 'Compromisso', dashed: false })),
+      .map((d) => {
+        const look = careLook(d.med, Object.values(meds))
+        return { key: d.log.id, time: d.log.scheduledTime, title: d.med.name, kind: d.med.kind === 'ROUTINE' ? 'Rotina' : 'Remédio', dashed: true, color: look.color, icon: CARE_ICON_MAP[look.icon] }
+      }),
+    ...events.map((e) => ({ key: e.id, time: e.start, title: e.title, kind: e.kind === 'COUPLE' ? 'Do casal' : e.kind === 'HEALTH' ? 'Saúde' : 'Compromisso', dashed: false, color: EVENT_COLOR[e.kind], icon: EVENT_ICON[e.kind] })),
   ].sort((a, b) => a.time.localeCompare(b.time))
   if (items.length === 0) {
     return <p className="rounded-[18px] border border-dashed border-line-strong p-4 text-[14px] text-muted">Nada marcado nas próximas 4 horas.</p>
@@ -467,8 +487,9 @@ function Timeline({ doses, events, now }: { doses: DoseItem[]; events: ReturnTyp
         <li key={i.key} className="relative">
           <span aria-hidden className="absolute top-3.5 -left-[21px] h-2.5 w-2.5 rounded-full border-2 border-line-strong bg-bg" />
           {/* hora numa coluna fixa; nome e tipo empilhados: sempre se lê no mesmo lugar */}
-          <div className={cx('grid grid-cols-[3.25rem_minmax(0,1fr)] items-start gap-2 rounded-[14px] bg-surface px-3 py-2', i.dashed ? 'ledger-dashed' : 'ledger-solid')}>
-            <span className="font-data pt-0.5 text-[14px] text-muted">{i.time}</span>
+          <div className={cx('grid grid-cols-[3.25rem_auto_minmax(0,1fr)] items-center gap-2 rounded-[14px] bg-surface px-3 py-2', i.dashed ? 'ledger-dashed' : 'ledger-solid')}>
+            <span className="font-data text-[14px] text-muted">{i.time}</span>
+            <IdentityIcon color={i.color} icon={i.icon} size="sm" />
             <span className="min-w-0">
               <span className="block text-[15px] leading-snug font-semibold break-words text-ink">{i.title}</span>
               <span className="block text-[13px] text-muted">{i.kind}</span>

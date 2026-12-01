@@ -1,6 +1,8 @@
 import { firstName } from '../../domain/format'
 import { Check, CircleDashed, Home, Lightbulb, Package, Pill, Plus, ReceiptText, ShoppingBasket, ShoppingCart, X, type LucideIcon } from 'lucide-react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { IdentityIcon } from '../../components/identity'
+import { SHOP_COLOR } from '../../domain/identity'
 import { Button, ChoiceChips, cx, EmptyState, FieldError, SectionHeader } from '../../components/ui'
 import { isLowStock } from '../../domain/medication'
 import { findDuplicate, findMedicationItem, SHOP_CATEGORY, SHOP_ORDER, shoppingExpenseDraft, shoppingView } from '../../domain/shopping'
@@ -108,10 +110,13 @@ export function ShoppingSection() {
         ) : null}
         {v.groups.map((g) => (
           <div key={g.category} className="card p-2" data-testid={`shop-group-${g.category}`}>
-            <h3 className="px-2 pt-1 pb-1 text-[13px] font-bold text-muted">
-              {SHOP_CATEGORY[g.category].label} · <span className="font-data">{g.items.length}</span>
+            <h3 className="flex items-center gap-2 px-2 pt-1 pb-2 text-[13px] font-bold text-muted">
+              <IdentityIcon color={SHOP_COLOR[g.category]} icon={SHOP_ICON[g.category]} size="sm" />
+              <span>
+                {SHOP_CATEGORY[g.category].label} · <span className="font-data">{g.items.length}</span>
+              </span>
             </h3>
-            <ul>
+            <ul className="flex flex-col gap-2">
               {g.items.map((i) => (
                 <ShopRow key={i.id} item={i} who={i.addedBy === viewer ? 'você' : firstName(profiles[i.addedBy].displayName)} />
               ))}
@@ -123,7 +128,7 @@ export function ShoppingSection() {
             <h3 className="flex items-center gap-2 px-2 pt-1 pb-1 text-[13px] font-bold text-ok">
               <ShoppingCart size={15} aria-hidden /> No carrinho · <span className="font-data">{v.inCart.length}</span>
             </h3>
-            <ul>
+            <ul className="flex flex-col gap-2">
               {v.inCart.map((i) => (
                 <ShopRow key={i.id} item={i} who={i.checkedBy === viewer ? 'você' : i.checkedBy ? firstName(profiles[i.checkedBy].displayName) : ''} />
               ))}
@@ -154,24 +159,25 @@ export function ShoppingSection() {
 
 function ShopRow({ item, who }: { item: ShoppingItem; who: string }) {
   return (
-    <li className="flex items-center gap-1" data-testid="shop-row" data-title={item.title} data-checked={item.checked}>
+    <li
+      className={cx('care-card flex items-center gap-1 border p-1', item.checked ? 'border-solid' : 'border-line')}
+      data-care={SHOP_COLOR[item.category]}
+      data-filled={item.checked ? true : undefined}
+      data-testid="shop-row"
+      data-title={item.title}
+      data-checked={item.checked}
+    >
       <button
         type="button"
         role="checkbox"
         aria-checked={item.checked}
         aria-label={item.checked ? `Tirar do carrinho: ${item.title}` : `Peguei: ${item.title}`}
         onClick={() => toggleShoppingItem(item.id)}
-        className={cx('press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]', item.checked ? 'text-ok' : 'hoverable text-muted')}
+        className="press care-icon inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"
       >
-        {item.checked ? (
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ok text-surface">
-            <Check size={18} strokeWidth={3} aria-hidden />
-          </span>
-        ) : (
-          <CircleDashed size={26} aria-hidden />
-        )}
+        {item.checked ? <Check size={24} strokeWidth={3} aria-hidden /> : <CircleDashed size={26} aria-hidden />}
       </button>
-      <div className="min-w-0 flex-1 py-1">
+      <div className="care-soft min-w-0 flex-1 py-1 pl-1">
         <p className={cx('text-[15px] leading-snug font-semibold break-words text-ink', item.checked && 'text-muted line-through decoration-1')}>
           {item.quantity ? <span className="font-data mr-1.5 text-action">{item.quantity}</span> : null}
           {item.title}
@@ -182,7 +188,7 @@ function ShopRow({ item, who }: { item: ShoppingItem; who: string }) {
         type="button"
         onClick={() => removeShoppingItem(item.id)}
         aria-label={`Tirar da lista: ${item.title}`}
-        className="press hoverable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted"
+        className="care-soft press hoverable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted"
       >
         <X size={18} aria-hidden />
       </button>
