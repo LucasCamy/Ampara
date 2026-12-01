@@ -6,7 +6,7 @@ import { hasErrors, routineToInput, validateRoutine, weekdaysPreset, type Routin
 import { deleteMedication, saveRoutine } from '../../store/actions'
 import { dataStore } from '../../store/data'
 import { useIsSolo, usePeople } from '../../store/hooks'
-import { DeleteButton, TimesField } from './fields'
+import { DeleteButton, LookField, TimesField } from './fields'
 import { SHEET_FORM } from './forms'
 
 type DaysPreset = 'EVERY' | 'WEEKDAYS' | 'WEEKEND' | 'CUSTOM'
@@ -136,6 +136,7 @@ export function RoutineSheet({ id, onDone }: { id?: string; onDone: () => void }
         <TextField label="Unidade" value={form.stockUnit} onChange={set('stockUnit')} placeholder="unidades" maxLength={20} testId="routine-unit" />
       </div>
       {!isSolo ? <p className="-mt-3 text-[13px] text-muted">Qualquer um de vocês confirma a rotina. O responsável é só um combinado.</p> : null}
+      <LookField id={id} name={form.title} kind="ROUTINE" value={form} onChange={(v) => setForm((f) => ({ ...f, color: v.color, icon: v.icon }))} />
       {id ? <DeleteButton label="Excluir rotina" testId="routine-delete" onClick={() => deleteMedication(id) && onDone()} /> : null}
     </form>
   )

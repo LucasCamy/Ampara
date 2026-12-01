@@ -1,8 +1,9 @@
 import { firstName } from '../../domain/format'
-import { ChevronDown, HandHeart, Lightbulb, Package, Pill, Plus, Repeat, ShoppingCart } from 'lucide-react'
+import { ChevronDown, Ellipsis, HandHeart, Lightbulb, Package, Pill, Plus, Repeat, ShoppingCart } from 'lucide-react'
 import { useMemo } from 'react'
 import { DoseActions, DoseStatus, doseBorder } from '../../components/domain'
 import { Button, cx, EditButton, EmptyState, OwnerTag, SectionHeader, StatusBadge, Switch, Title } from '../../components/ui'
+import { careSummary } from '../../domain/care'
 import { toDateKey } from '../../domain/dates'
 import { formatClock } from '../../domain/format'
 import { isLowStock, stockDaysLeft, stockLevel, stockRunsOutOn } from '../../domain/medication'
@@ -16,6 +17,7 @@ import { toneOf, useIsSolo, usePeople } from '../../store/hooks'
 import { addMedicationToShopping } from '../../store/shoppingActions'
 import { ui } from '../../store/ui'
 import { CycleSection } from '../cycle/CycleSection'
+import { CareCard, CareGrid, WeekDots, WeekLegend } from './CareCard'
 import { PACK_LATE_HINT, PackLine } from './PackInfo'
 import { SectionTabs, useSection, type SectionOption } from '../shell/SectionTabs'
 
@@ -27,7 +29,7 @@ export function RoutinesScreen() {
   const isSolo = useIsSolo()
   const now = useNow()
   const today = toDateKey(now)
-  const { viewer, me, partner, profiles } = usePeople()
+  const { viewer, me, partner } = usePeople()
   const showCycle = me.enabledModules?.cycle ?? !isSolo
   const state = useData((s) => s)
   const options: SectionOption<CareSection>[] = [
@@ -69,7 +71,6 @@ export function RoutinesScreen() {
           <SectionHeader
             id="meds-hoje"
             title="Medicamentos de hoje"
-            rest={`· ${d.myDoses.filter((x) => x.view === 'TAKEN').length} de ${d.myDoses.length} tomados`}
             action={
               <Button size="sm" variant="quiet" icon={Plus} onClick={() => ui.openSheet('newMed')} data-testid="add-med">
                 Novo remédio
@@ -88,11 +89,15 @@ export function RoutinesScreen() {
               }
             />
           ) : (
-            <ul className="flex flex-col gap-3">
-              {d.myDoses.map((dose) => (
-                <DoseCard key={dose.log.id} dose={dose} now={now} />
-              ))}
-            </ul>
+            <div className="flex flex-col gap-3">
+              <DaySummary doses={d.myDoses} done={['tomado', 'tomados']} />
+              <CareGrid>
+                {d.myDoses.map((dose) => (
+                  <DoseCard key={dose.log.id} dose={dose} now={now} />
+                ))}
+              </CareGrid>
+              <WeekLegend />
+            </div>
           )}
 
         </section> : null}
@@ -118,52 +123,20 @@ export function RoutinesScreen() {
                 }
               />
             ) : null}
-            <ul className="flex flex-col gap-3">
-              {d.routines.map((m) => {
-                const dose = d.routineDoses.find((x) => x.med.id === m.id)
-                const last = d.lastDone.get(m.id)
-                const days = m.weekdays.length ? m.weekdays.map((w) => WEEK[w]).join(', ') : 'Todo dia'
-                return (
-                  <li key={m.id} className={cx('module p-4', dose ? doseBorder(dose.view) : 'ledger-solid')} data-testid="routine-card">
-                    <div className="flex items-start gap-3">
-                      <Repeat size={20} aria-hidden className="mt-0.5 shrink-0 text-couple" />
-                      <div className="min-w-0 flex-1">
-                        <div className="-mt-2 -mr-2 flex items-start justify-between gap-1">
-                          <p className="min-w-0 pt-2 text-[16px] font-bold break-words text-ink">{m.name}</p>
-                          <EditButton label={`Editar rotina ${m.name}`} onClick={() => ui.openSheet('routine', { id: m.id })} testId="routine-edit" />
-                        </div>
-                        {!isSolo && m.assignee ? (
-                          <OwnerTag tone={toneOf(m.assignee)}>
-                            Responsável: {m.assignee === viewer ? 'você' : firstName(profiles[m.assignee]?.displayName)}
-                          </OwnerTag>
-                        ) : null}
-                        <p className="text-[13px] break-words text-muted">
-                          {days} · <span className="font-data">{m.times.join(', ')}</span> · {m.dosage}
-                        </p>
-                        <p className="mt-1 text-[13px] text-muted">
-                          {last ? (
-                            <>
-                              Última vez: {last.by === viewer ? 'você' : firstName(profiles[last.by as 'A' | 'B']?.displayName)}, às <span className="font-data">{formatClock(last.at)}</span>
-                            </>
-                          ) : (
-                            'Ainda sem registro'
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                    {dose ? (
-                      <div className="mt-3 flex flex-col gap-3">
-                        <div><DoseStatus dose={dose} now={now} /></div>
-                        <DoseActions dose={dose} />
-                      </div>
-                    ) : (
-                      <p className="mt-3 text-[13px] text-muted">Não é dia desta rotina.</p>
-                    )}
-                    {m.stockCount !== null ? <StockMeter med={m} /> : null}
-                  </li>
-                )
-              })}
-            </ul>
+            {d.routines.length ? (
+              <div className="flex flex-col gap-3">
+                {d.routineDoses.length ? <DaySummary doses={d.routineDoses} done={['feita', 'feitas']} /> : null}
+                <CareGrid>
+                  {d.routines.map((m) => {
+                    // com vários horários, o cartão mostra o primeiro que ainda falta
+                    const own = d.routineDoses.filter((x) => x.med.id === m.id)
+                    const dose = own.find((x) => x.view !== 'TAKEN' && x.view !== 'SKIPPED') ?? own.at(-1)
+                    return <RoutineCard key={m.id} med={m} dose={dose} last={d.lastDone.get(m.id)} now={now} />
+                  })}
+                </CareGrid>
+                <WeekLegend />
+              </div>
+            ) : null}
             <Button block size="sm" variant="ghost" icon={Lightbulb} className="mt-2" onClick={() => ui.openSheet('templates', { group: 'routines' })} data-testid="ideas-routines">Ideias prontas de rotina</Button>
           </section> : null}
 
@@ -222,30 +195,135 @@ export function RoutinesScreen() {
   )
 }
 
-function DoseCard({ dose, now }: { dose: DoseItem; now: Date }) {
-  const { med, log } = dose
+/** A próxima ação antes de tudo, depois quanto já foi */
+function DaySummary({ doses, done }: { doses: DoseItem[]; done: [one: string, many: string] }) {
+  const s = careSummary(doses)
+  const next = s.next
   return (
-    <li className={cx('module p-4 sm:p-5', doseBorder(dose.view))} data-testid="dose-card" data-med={med.name}>
-      <div className="flex items-start gap-3">
-        <span className="font-data pt-0.5 text-[20px] font-semibold text-ink">{log.scheduledTime}</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-bold text-ink">{med.name}</p>
-          <p className="text-[13px] text-muted">{med.dosage}</p>
+    <div data-testid="care-summary" aria-live="polite">
+      <p className="text-[18px] font-bold break-words text-ink">
+        {next ? (
+          <>
+            {next.view === 'UPCOMING' ? 'Próximo: ' : 'Agora: '}
+            {next.med.name}
+            {next.view === 'UPCOMING' ? <span className="font-data"> às {next.log.scheduledTime}</span> : null}
+          </>
+        ) : (
+          'Nada pendente por hoje'
+        )}
+      </p>
+      <p className="text-[14px] text-muted">
+        <span className="font-data">{s.done}</span> de <span className="font-data">{s.total}</span> {done[s.total === 1 ? 0 : 1]} hoje
+      </p>
+      <div aria-hidden className="mt-2 flex gap-1">
+        {doses.map((x, i) => (
+          <span key={x.log.id} className={cx('h-2 flex-1 rounded-full', i < s.done ? 'bg-ink' : 'border border-dashed border-line-strong')} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const CORNER = 'press hoverable inline-flex h-11 w-11 items-center justify-center rounded-full'
+
+function DoseCard({ dose, now }: { dose: DoseItem; now: Date }) {
+  const { med, log, view } = dose
+  const open = view !== 'TAKEN' && view !== 'SKIPPED'
+  return (
+    <CareCard
+      med={med}
+      time={log.scheduledTime}
+      state={view}
+      className={doseBorder(view)}
+      testId="dose-card"
+      action={
+        open ? (
+          <button type="button" className={CORNER} onClick={() => ui.openSheet('med', { dose: log.id })} aria-label={`Mais opções: ${med.name}`} data-testid="dose-more">
+            <Ellipsis size={20} aria-hidden />
+          </button>
+        ) : null
+      }
+    >
+      <div className="min-w-0">
+        <p className="care-text text-[16px] leading-snug font-bold break-words text-ink">{med.name}</p>
+        <p className="care-soft text-[13px] break-words text-muted">{med.dosage}</p>
+      </div>
+      {med.pack ? (
+        <div className="rounded-[14px] bg-surface px-2 pb-2">
           <PackLine med={med} />
         </div>
+      ) : null}
+      <div>
+        <DoseStatus dose={dose} now={now} />
       </div>
-      <div className="mt-3 flex flex-col gap-3">
-        <div><DoseStatus dose={dose} now={now} /></div>
-        {med.pack && dose.view === 'LATE' ? (
-          <p className="text-[13px] text-muted" data-testid="pack-late-hint">
-            {PACK_LATE_HINT}
-          </p>
-        ) : null}
-        <DoseActions dose={dose} />
+      <WeekDots med={med} times={[log.scheduledTime]} />
+      {med.pack && view === 'LATE' ? (
+        <p className="care-soft text-[13px] text-muted" data-testid="pack-late-hint">
+          {PACK_LATE_HINT}
+        </p>
+      ) : null}
+      <div className="mt-auto">
+        <DoseActions dose={dose} stack />
       </div>
       {/* o estoque completo fica em "Estoque e rede de apoio"; aqui só o alerta de acabando */}
-      {med.stockCount !== null && isLowStock(med) ? <StockMeter med={med} compact /> : null}
-    </li>
+      {med.stockCount !== null && isLowStock(med) ? (
+        <div className="rounded-[14px] bg-surface px-2 pb-2">
+          <StockMeter med={med} compact />
+        </div>
+      ) : null}
+    </CareCard>
+  )
+}
+
+function RoutineCard({ med, dose, last, now }: { med: Medication; dose: DoseItem | undefined; last: { by: string; at: string } | undefined; now: Date }) {
+  const isSolo = useIsSolo()
+  const { viewer, profiles } = usePeople()
+  const days = med.weekdays.length ? med.weekdays.map((w) => WEEK[w]).join(', ') : 'Todo dia'
+  const low = med.stockCount !== null && isLowStock(med)
+  const who = (id: string) => (id === viewer ? 'você' : firstName(profiles[id as 'A' | 'B']?.displayName))
+  return (
+    <CareCard
+      med={med}
+      time={dose?.log.scheduledTime ?? med.times[0] ?? ''}
+      state={dose?.view ?? 'OFF'}
+      className={dose ? doseBorder(dose.view) : 'ledger-solid'}
+      testId="routine-card"
+      action={<EditButton label={`Editar rotina ${med.name}`} onClick={() => ui.openSheet('routine', { id: med.id })} testId="routine-edit" />}
+    >
+      <p className="care-text text-[16px] leading-snug font-bold break-words text-ink">{med.name}</p>
+      <div>{dose ? <DoseStatus dose={dose} now={now} /> : <p className="care-soft text-[13px] text-muted">Não é dia desta rotina.</p>}</div>
+      <WeekDots med={med} times={med.times} />
+      <div className="mt-auto flex flex-col gap-2">
+        {dose ? <DoseActions dose={dose} stack /> : null}
+        {low ? (
+          <div className="rounded-[14px] bg-surface px-2 pb-2">
+            <StockMeter med={med} compact />
+          </div>
+        ) : null}
+        <details className="group rounded-[14px] bg-surface" data-testid="routine-details">
+          <summary className="press flex min-h-11 cursor-pointer list-none items-center justify-between gap-1 px-2 text-[13px] font-semibold text-muted">
+            Detalhes
+            <ChevronDown size={16} aria-hidden className="shrink-0 group-open:rotate-180" />
+          </summary>
+          <div className="flex flex-col gap-1 px-2 pb-2">
+            <p className="text-[13px] break-words text-muted">
+              {days} · <span className="font-data">{med.times.join(', ')}</span> · {med.dosage}
+            </p>
+            {!isSolo && med.assignee ? <OwnerTag tone={toneOf(med.assignee)}>Responsável: {who(med.assignee)}</OwnerTag> : null}
+            <p className="text-[13px] text-muted">
+              {last ? (
+                <>
+                  Última vez: {who(last.by)}, às <span className="font-data">{formatClock(last.at)}</span>
+                </>
+              ) : (
+                'Ainda sem registro'
+              )}
+            </p>
+            {med.stockCount !== null && !low ? <StockMeter med={med} /> : null}
+          </div>
+        </details>
+      </div>
+    </CareCard>
   )
 }
 

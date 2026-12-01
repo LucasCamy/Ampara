@@ -34,6 +34,22 @@
   --partner-b: #9e4730;
   --couple: #5b4b8a;
 
+  /* Identificação dos itens de Cuidados: fill = cartão feito, mark = ícone. Sem verde, âmbar ou vermelho */
+  --care-azul-fill: #bfdcff;
+  --care-azul-mark: #1d5a99;
+  --care-ciano-fill: #b5e8f2;
+  --care-ciano-mark: #0e6577;
+  --care-violeta-fill: #d9ccff;
+  --care-violeta-mark: #5b3fa8;
+  --care-magenta-fill: #f0c9f5;
+  --care-magenta-mark: #82318f;
+  --care-rosa-fill: #ffcfe3;
+  --care-rosa-mark: #9d2f66;
+  --care-ardosia-fill: #d3dbe8;
+  --care-ardosia-mark: #3d4f6e;
+  /* Texto sobre qualquer fill, nos dois temas */
+  --care-on: #0a0f1d;
+
   /* Estados semânticos (exclusivos) */
   --state-ok: #1e6b45;
   --state-ok-soft: #e8f3ec;
@@ -102,6 +118,19 @@
   --partner-a: #7dd3fc;
   --partner-b: #fda4af;
   --couple: #c4b5fd;
+
+  --care-azul-fill: #8cc4ff;
+  --care-azul-mark: #8cc4ff;
+  --care-ciano-fill: #77dcef;
+  --care-ciano-mark: #77dcef;
+  --care-violeta-fill: #bba6ff;
+  --care-violeta-mark: #bba6ff;
+  --care-magenta-fill: #e7a6ef;
+  --care-magenta-mark: #e7a6ef;
+  --care-rosa-fill: #ff9fc6;
+  --care-rosa-mark: #ff9fc6;
+  --care-ardosia-fill: #b4c2da;
+  --care-ardosia-mark: #b4c2da;
 
   --state-ok: #4ade80;
   --state-ok-soft: #12291f;

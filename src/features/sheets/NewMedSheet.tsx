@@ -9,7 +9,7 @@ import { deleteMedication, saveMedication } from '../../store/actions'
 import { useNow } from '../../store/clock'
 import { dataStore } from '../../store/data'
 import { useIsSolo, usePeople } from '../../store/hooks'
-import { DeleteButton, TimesField } from './fields'
+import { DeleteButton, LookField, TimesField } from './fields'
 import { SHEET_FORM } from './forms'
 
 /** Novo remédio, ou edição quando recebe `id` (só remédios próprios) */
@@ -87,6 +87,7 @@ export function NewMedSheet({ id, onDone }: { id?: string; onDone: () => void })
           description={`Se você atrasar mais de 30 min, ${firstName(partner.displayName)} recebe um aviso gentil. Desligado, só você vê este remédio.`}
         />
       </div> : null}
+      <LookField id={id} name={form.name} kind="MED" value={form} onChange={(v) => setForm((f) => ({ ...f, color: v.color, icon: v.icon }))} />
       {id ? <DeleteButton label="Excluir remédio" testId="new-med-delete" onClick={() => deleteMedication(id) && onDone()} /> : null}
     </form>
   )

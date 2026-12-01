@@ -1,8 +1,12 @@
-import { Plus, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, Plus, Trash2, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { PickerInput, QuickChips } from '../../components/pickers'
-import { Button, FieldError } from '../../components/ui'
-import { MAX_TIMES } from '../../domain/catalog'
+import { Button, cx, FieldError } from '../../components/ui'
+import { CARE_COLORS, CARE_ICONS, careLook } from '../../domain/care'
+import { MAX_TIMES, type LookInput } from '../../domain/catalog'
+import type { CareColor, CareIcon, MedicationKind } from '../../domain/types'
+import { useData } from '../../store/data'
+import { CARE_ICON_MAP } from '../routines/CareCard'
 import { TIME_SHORTCUTS } from '../../domain/dates'
 
 /**
@@ -77,6 +81,70 @@ export function TimesField({
       ) : null}
       {error ? <FieldError id={`${id}-err`}>{error}</FieldError> : null}
     </fieldset>
+  )
+}
+
+/**
+ * Cor e ícone do cartão. Recolhido: sem escolher, o app usa o automático (mostrado como marcado).
+ * `id` vazio (item novo) ainda não define a cor automática, então nenhuma aparece marcada.
+ */
+export function LookField({ id, name, kind, value, onChange }: { id?: string; name: string; kind: MedicationKind; value: LookInput; onChange: (v: LookInput) => void }) {
+  const meds = useData((s) => s.meds)
+  const prev = id ? meds[id] : undefined
+  const auto = careLook({ id: id ?? '', name, kind, ownerId: prev?.ownerId ?? null }, Object.values(meds))
+  const color = value.color ?? (id ? auto.color : null)
+  const icon = value.icon ?? auto.icon
+  const Current = CARE_ICON_MAP[icon]
+  return (
+    <details className="group rounded-[20px] bg-subtle" data-testid="care-look">
+      <summary className="press flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 text-[15px] font-semibold text-ink">
+        <span data-care={color ?? undefined} className="care-icon inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-surface">
+          <Current size={22} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">Cor e ícone do cartão</span>
+        <ChevronDown size={18} aria-hidden className="shrink-0 text-muted group-open:rotate-180" />
+      </summary>
+      <div className="flex flex-col gap-4 px-4 pb-4">
+        <div role="radiogroup" aria-label="Cor do cartão" className="grid grid-cols-6 gap-1">
+          {(Object.keys(CARE_COLORS) as CareColor[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={color === c}
+              aria-label={CARE_COLORS[c]}
+              title={CARE_COLORS[c]}
+              onClick={() => onChange({ ...value, color: c })}
+              data-care={c}
+              data-testid={`care-color-${c}`}
+              className={cx('press care-swatch flex min-h-12 items-center justify-center rounded-[14px] border-2', color === c ? 'border-ink' : 'border-transparent')}
+            >
+              {color === c ? <Check size={20} strokeWidth={3} aria-hidden /> : null}
+            </button>
+          ))}
+        </div>
+        <div role="radiogroup" aria-label="Ícone do cartão" className="grid grid-cols-4 gap-1 min-[400px]:grid-cols-6">
+          {(Object.keys(CARE_ICONS) as CareIcon[]).map((k) => {
+            const Icon = CARE_ICON_MAP[k]
+            return (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={icon === k}
+                aria-label={CARE_ICONS[k]}
+                title={CARE_ICONS[k]}
+                onClick={() => onChange({ ...value, icon: k })}
+                data-testid={`care-icon-${k}`}
+                className={cx('press flex min-h-12 items-center justify-center rounded-[14px] border-2 bg-surface text-ink', icon === k ? 'border-ink' : 'border-transparent')}
+              >
+                <Icon size={22} aria-hidden />
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </details>
   )
 }
 

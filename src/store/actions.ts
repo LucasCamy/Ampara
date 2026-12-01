@@ -1,3 +1,4 @@
+import { careLook, leastUsedColor, sameGroup } from '../domain/care'
 import {
   buildEvent,
   buildMedication,
@@ -427,6 +428,11 @@ const editableEvent = (id: string) => {
   return e && (e.ownerId === null || e.ownerId === viewer()) ? e : null
 }
 
+/** Cadastro novo já nasce com a cor menos usada do grupo */
+export function newCareColor(kind: Medication['kind'], ownerId: PartnerId | null, all: Medication[] = Object.values(dataStore.get().meds)) {
+  return leastUsedColor(all.filter((m) => sameGroup(m, { kind, ownerId })).map((m) => careLook(m, all).color))
+}
+
 /**
  * Salva remédio novo (sem id) ou a edição de um existente (com id), no nome de quem está com a sessão aberta.
  * Devolve o id, ou null se a entrada for inválida ou o remédio não puder ser editado por esta pessoa.
@@ -436,7 +442,8 @@ export function saveMedication(input: MedicationInput, id?: string): string | nu
   if (hasErrors(validateMedication(draft, today()))) return null
   const prev = id ? ownMed(id) : undefined
   if (id && !prev) return null
-  const med = buildMedication(draft, viewer(), uuid(), nowIso(), prev ?? undefined)
+  const color = draft.color ?? (prev ? null : newCareColor('MED', viewer()))
+  const med = buildMedication({ ...draft, color }, viewer(), uuid(), nowIso(), prev ?? undefined)
   const undo = transact((tx) => {
     tx.put('meds', med)
     hidePrivateRestockTasks(tx, med)
@@ -451,7 +458,8 @@ export function saveRoutine(input: RoutineInput, id?: string): string | null {
   if (hasErrors(validateRoutine(draft))) return null
   const prev = id ? routineOf(id) : undefined
   if (id && !prev) return null
-  const routine = buildRoutine(draft, viewer(), uuid(), nowIso(), prev ?? undefined)
+  const color = draft.color ?? (prev ? null : newCareColor('ROUTINE', null))
+  const routine = buildRoutine({ ...draft, color }, viewer(), uuid(), nowIso(), prev ?? undefined)
   const undo = transact((tx) => tx.put('meds', routine))
   ui.toast(prev ? `Rotina atualizada · ${routine.name}` : `Rotina salva · ${routine.name} às ${listTimes(routine.times)}`, { undo })
   return routine.id

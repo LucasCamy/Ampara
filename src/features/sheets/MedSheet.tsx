@@ -11,7 +11,8 @@ import { useNow } from '../../store/clock'
 import { useData } from '../../store/data'
 import { usePeople } from '../../store/hooks'
 
-export function MedSheet({ onDone }: { onDone: () => void }) {
+/** `doseId`: já abre na dose escolhida (botão "Mais opções" do cartão) */
+export function MedSheet({ doseId, onDone }: { doseId?: string; onDone: () => void }) {
   const now = useNow()
   const { viewer } = usePeople()
   const state = useData((s) => s)
@@ -24,7 +25,7 @@ export function MedSheet({ onDone }: { onDone: () => void }) {
     const n = nextAction(pending, [], [], now)
     return n.kind === 'dose' ? n.dose.log.id : pending[0]?.log.id
   }, [pending, now])
-  const [selected, setSelected] = useState<string | undefined>(suggested)
+  const [selected, setSelected] = useState<string | undefined>(doseId ?? suggested)
   const [skipping, setSkipping] = useState(false)
   const current = pending.find((d) => d.log.id === selected) ?? pending.find((d) => d.log.id === suggested)
 

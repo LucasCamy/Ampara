@@ -1,6 +1,7 @@
 import { buildRoutine } from '../domain/catalog'
 import { uuid } from '../domain/seed'
 import { planTemplate, templateById } from '../domain/templates'
+import { newCareColor } from './actions'
 import { dataStore, transact } from './data'
 import { ui, uiStore } from './ui'
 
@@ -22,7 +23,9 @@ export function applyTemplate(id: string): number {
   const undo = transact((tx) => {
     if (plan.group === 'routines') {
       for (const entry of plan.entries) {
-        tx.put('meds', buildRoutine({ title: entry.title, times: [...entry.times], weekdays: [...entry.weekdays], instruction: entry.instruction, responsible: 'ME', stock: '', stockUnit: '' }, viewer, uuid(), iso))
+        // uma de cada vez: a cor da próxima já enxerga a anterior
+        const color = newCareColor('ROUTINE', null, Object.values(tx.state().meds))
+        tx.put('meds', buildRoutine({ color, title: entry.title, times: [...entry.times], weekdays: [...entry.weekdays], instruction: entry.instruction, responsible: 'ME', stock: '', stockUnit: '' }, viewer, uuid(), iso))
       }
     } else if (plan.group === 'comfort') {
       for (const text of plan.entries) tx.put('comfortItems', { id: uuid(), ownerId: viewer, text, createdAt: iso, updatedAt: iso })

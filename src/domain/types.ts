@@ -96,6 +96,12 @@ export interface CalendarEvent {
 
 export type MedicationKind = 'MED' | 'ROUTINE'
 
+/** Cor de identificação do cartão em Cuidados (nunca indica estado) */
+export type CareColor = 'azul' | 'ciano' | 'violeta' | 'magenta' | 'rosa' | 'ardosia'
+export type CareIcon =
+  | 'pill' | 'drop' | 'glass' | 'heart' | 'sun' | 'moon' | 'bed' | 'shower'
+  | 'utensils' | 'dumbbell' | 'shirt' | 'trash' | 'sprout' | 'cat' | 'dog' | 'repeat'
+
 export interface Medication {
   id: string
   kind: MedicationKind
@@ -116,6 +122,9 @@ export interface Medication {
   delayMinutesThreshold: number
   /** Anticoncepcional em cartela (comprimidos + pausa). null/ausente = remédio comum */
   pack?: PillPack | null
+  /** Escolhidos no cadastro. null/ausente = automático (ver domain/care) */
+  color?: CareColor | null
+  icon?: CareIcon | null
   updatedAt: string
 }
 

@@ -61,6 +61,7 @@ public/        manifest.webmanifest, ícones, sw.js
 1. **Cor só por token.** Nenhum hex fora de `src/styles/tokens.css`. Nenhuma classe de paleta do Tailwind
    (`blue-500`, `gray-100`...). Use `bg-surface`, `text-ink`, `text-muted`, `border-line`, `bg-action`...
 2. **Um acento de ação** (`--action`). Verde, âmbar e vermelho são exclusivos de estado semântico.
+   As cores `--care-*` só identificam itens de Cuidados (cartões), nunca indicam estado nem ação.
 3. **Estado = ícone + texto + cor + traço.** Confirmado: `CircleCheck` + borda sólida. Previsto/pendente/snooze:
    `CircleDashed`/`Clock` + borda tracejada. Atrasado/SOS: `SquareX`/`HeartHandshake` + `--state-err`.
    Use sempre `<StatusBadge>` e as classes `.ledger-solid` / `.ledger-dashed`.

@@ -44,6 +44,23 @@
 **Ajuste em relação ao doc 03:** `--state-warn` claro passou de `#9A5B13` para `#8C5311`, porque
 `#9A5B13` sobre `--selected` dava **4,49:1** (reprovado). Com `#8C5311` fica **5,19:1**.
 
+## Cartões de Cuidados
+
+Cada remédio ou rotina tem cor e ícone próprios (escolhidos no cadastro ou automáticos, `src/domain/care.ts`),
+para reconhecer sem ler. A cor **identifica o item**; o estado continua em ícone, texto e traço.
+Feito preenche o cartão (`--care-<cor>-fill` com texto `--care-on`), "pegando água" preenche 40% em tom fraco.
+Os cartões não mudam de lugar ao confirmar. "Últimos 7 dias" não é sequência: pulado, dia fora da agenda,
+dias antes do primeiro registro e o hoje em aberto não contam contra a pessoa.
+
+| Cor | Texto no cartão feito (claro) | Ícone sobre subtle (claro) | Texto no cartão feito (escuro) | Ícone sobre subtle (escuro) |
+|---|---|---|---|---|
+| azul | 13,55 | 6,24 | 10,42 | 8,10 |
+| ciano | 14,37 | 5,89 | 12,07 | 9,39 |
+| violeta | 12,77 | 6,82 | 9,11 | 7,08 |
+| magenta | 13,08 | 6,66 | 10,10 | 7,85 |
+| rosa | 13,91 | 6,12 | 10,03 | 7,80 |
+| ardosia | 13,71 | 7,30 | 10,62 | 8,26 |
+
 ## Contraste calculado (WCAG 2.1, fórmula de luminância relativa)
 
 Script: cálculo direto dos hex acima. Mínimo: 4,5:1 para texto.

@@ -127,7 +127,7 @@ export function SheetHost() {
       {sheet?.kind === 'task' && exists ? <TaskSheet key={editId ?? 'new'} params={sheet.params} onDone={close} /> : null}
       {sheet?.kind === 'quickCapture' ? <QuickCaptureSheet params={sheet.params} onDone={close} /> : null}
       {sheet?.kind === 'expense' ? <ExpenseSheet params={sheet.params} onDone={close} /> : null}
-      {sheet?.kind === 'med' ? <MedSheet onDone={close} /> : null}
+      {sheet?.kind === 'med' ? <MedSheet doseId={sheet.params.dose} onDone={close} /> : null}
       {sheet?.kind === 'sos' ? (isSolo ? <UnstuckSheet params={sheet.params} onDone={close} /> : <SosSheet params={sheet.params} onDone={close} />) : null}
       {sheet?.kind === 'unstuck' ? <UnstuckSheet params={sheet.params} onDone={close} /> : null}
       {sheet?.kind === 'templates' ? <TemplatesSheet params={sheet.params} onDone={close} /> : null}

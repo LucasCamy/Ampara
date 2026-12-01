@@ -136,6 +136,72 @@
     background: var(--state-err-soft);
   }
 
+
+  /* Cartões de Cuidados: a cor identifica o item e preenche o cartão quando está feito */
+  [data-care='azul'] {
+    --care-fill: var(--care-azul-fill);
+    --care-mark: var(--care-azul-mark);
+  }
+  [data-care='ciano'] {
+    --care-fill: var(--care-ciano-fill);
+    --care-mark: var(--care-ciano-mark);
+  }
+  [data-care='violeta'] {
+    --care-fill: var(--care-violeta-fill);
+    --care-mark: var(--care-violeta-mark);
+  }
+  [data-care='magenta'] {
+    --care-fill: var(--care-magenta-fill);
+    --care-mark: var(--care-magenta-mark);
+  }
+  [data-care='rosa'] {
+    --care-fill: var(--care-rosa-fill);
+    --care-mark: var(--care-rosa-mark);
+  }
+  [data-care='ardosia'] {
+    --care-fill: var(--care-ardosia-fill);
+    --care-mark: var(--care-ardosia-mark);
+  }
+  .care-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  /* só transform: o preenchimento roda no compositor */
+  .care-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--care-fill);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--dur-enter) var(--ease-out);
+  }
+  .care-card[data-state='SNOOZED_WATER']::before {
+    opacity: 0.28;
+    transform: scaleY(0.4);
+  }
+  .care-card[data-state='TAKEN']::before {
+    transform: scaleY(1);
+  }
+  .care-card[data-state='TAKEN'] {
+    border-color: var(--care-mark);
+  }
+  .care-icon {
+    background: var(--subtle);
+    color: var(--care-mark, var(--muted));
+  }
+  .care-swatch {
+    background: var(--care-fill);
+    color: var(--care-on);
+  }
+  .care-card[data-state='TAKEN'] > div > .care-icon {
+    background: var(--surface);
+  }
+
   /* Pressão tátil */
   .press {
     transition: transform var(--dur-press) var(--ease-out);
@@ -197,4 +263,13 @@
   .safe-top {
     padding-top: env(safe-area-inset-top);
   }
+}
+
+/* fora das camadas: precisa vencer text-ink e text-muted dentro do cartão */
+.care-card[data-state='SNOOZED_WATER'] .care-soft {
+  color: var(--ink);
+}
+.care-card[data-state='TAKEN'] :is(.care-text, .care-soft),
+.care-card[data-state='TAKEN'] .care-text > button {
+  color: var(--care-on);
 }

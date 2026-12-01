@@ -78,6 +78,11 @@ insert into medications (id, couple_id, kind, owner_id, name, dosage, times, sto
   ('33333333-0000-4000-8000-000000000001', 'space-teste', 'MED', 'A', 'Remédio do Lucas', '30 mg', '["08:00"]', 20, false),
   ('33333333-0000-4000-8000-000000000002', 'space-teste', 'MED', 'A', 'Remédio com apoio', '10 mg', '["21:00"]', 3, true);
 
+update medications set color = 'azul', icon = 'pill' where id = '33333333-0000-4000-8000-000000000001';
+do $$ begin
+  assert (select color || '/' || icon from medications where id = '33333333-0000-4000-8000-000000000001') = 'azul/pill', 'FALHOU: cor e ícone do remédio não foram gravados';
+end $$;
+
 insert into medication_logs (id, couple_id, medication_id, scheduled_date, scheduled_time, status) values
   ('33333333-0000-4000-8000-000000000002@hoje@21:00', 'space-teste', '33333333-0000-4000-8000-000000000002', current_date, '21:00', 'PENDING'),
   ('33333333-0000-4000-8000-000000000001@hoje@08:00', 'space-teste', '33333333-0000-4000-8000-000000000001', current_date, '08:00', 'TAKEN');

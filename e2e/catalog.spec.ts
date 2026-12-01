@@ -206,3 +206,44 @@ test('Concluir tarefa na visão Semana do computador', async ({ page, errors }, 
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(card).not.toContainText('Feita')
 })
+
+test('Cuidados em cartões: resumo, últimos 7 dias, cor escolhida e pular pela dose do cartão', async ({ page, errors }, info) => {
+  void errors
+  await at(page, '08:10')
+  await open(page)
+  await goTab(page, 'rotinas')
+  const card = page.locator('[data-testid="dose-card"][data-med="Venvanse 30mg"]')
+  await expect(page.getByTestId('care-summary')).toContainText('Agora: Venvanse 30mg')
+  await expect(card.getByTestId('care-week')).toContainText('Começa hoje')
+  await shot(page, '32-cuidados-cartoes', info.project.name)
+
+  // "Mais opções" abre a gaveta já nesta dose
+  await card.getByTestId('dose-more').click()
+  const med = page.getByTestId('sheet-med')
+  await expect(med.getByTestId('dose-skip')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(med).toBeHidden()
+
+  await card.getByTestId('dose-take').click()
+  await expect(card).toHaveAttribute('data-state', 'TAKEN')
+  await expect(card.getByTestId('care-week')).toContainText('1 de 1 dia')
+  await expect(page.getByTestId('care-summary')).toContainText('1 de 2 tomados hoje')
+
+  await openStock(page)
+  await page.locator('[data-testid="med-settings"][data-med="Venvanse 30mg"]').getByTestId('med-edit').click()
+  const sheet = page.getByTestId('sheet-newMed')
+  await sheet.getByTestId('care-look').locator('summary').click()
+  await sheet.getByTestId('care-color-rosa').click()
+  await sheet.getByTestId('care-icon-moon').click()
+  await noHorizontalOverflow(page)
+  await shot(page, '33-cor-e-icone', info.project.name)
+  await sheet.getByTestId('new-med-save').click()
+  await expect(sheet).toBeHidden()
+  await expect(card).toHaveAttribute('data-care', 'rosa')
+  await shot(page, '34-cuidados-feito', info.project.name)
+  await noHorizontalOverflow(page)
+
+  await goSection(page, 'rotinas')
+  await noHorizontalOverflow(page)
+  await shot(page, '35-rotinas-cartoes', info.project.name)
+})

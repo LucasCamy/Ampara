@@ -50,14 +50,26 @@ export const doseBorder = (v: DoseView) =>
   v === 'TAKEN' ? 'ledger-ok' : v === 'LATE' ? 'ledger-err' : v === 'SKIPPED' ? 'ledger-solid' : 'ledger-dashed'
 
 /** Confirmação em 2 estágios: Já engoli / Pegando água (+5 min) */
-export function DoseActions({ dose, size = 'md', onAfter }: { dose: DoseItem; size?: 'md' | 'lg'; onAfter?: () => void }) {
+export function DoseActions({
+  dose,
+  size = 'md',
+  stack,
+  onAfter,
+}: {
+  dose: DoseItem
+  size?: 'md' | 'lg'
+  /** cartão estreito: um botão por linha, e o verde só no que é para agora */
+  stack?: boolean
+  onAfter?: () => void
+}) {
   const { med, log, view } = dose
   if (view === 'TAKEN' || view === 'SKIPPED') return null
   const routine = med.kind === 'ROUTINE'
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={cx('flex gap-2', stack ? 'flex-col' : 'flex-wrap')}>
       <Button
-        variant="primary"
+        variant={stack && view === 'UPCOMING' ? 'secondary' : 'primary'}
+        block={stack}
         size={size}
         icon={Check}
         data-testid="dose-take"
@@ -65,24 +77,25 @@ export function DoseActions({ dose, size = 'md', onAfter }: { dose: DoseItem; si
           takeDose(med.id, log.scheduledDate, log.scheduledTime)
           onAfter?.()
         }}
-        className="grow basis-[120px]"
+        className={stack ? undefined : 'grow basis-[120px]'}
       >
         {routine ? 'Feito' : 'Já engoli'}
       </Button>
-      {!routine ? (
+      {!routine && !(stack && view === 'UPCOMING') ? (
         <Button
+          block={stack}
           variant="secondary"
           size={size}
-          icon={Clock}
+          icon={stack ? undefined : Clock}
           data-testid="dose-snooze"
           onClick={() => {
             snoozeDose(med.id, log.scheduledDate, log.scheduledTime)
             onAfter?.()
           }}
-          className="grow basis-[120px] border-dashed"
+          className={cx('border-dashed', !stack && 'grow basis-[120px]')}
           aria-label={view === 'SNOOZED_WATER' ? 'Mais 5 minutos pegando água' : 'Pegando água (+5 min)'}
         >
-          {view === 'SNOOZED_WATER' ? 'Mais 5 min' : (
+          {view === 'SNOOZED_WATER' ? 'Mais 5 min' : stack ? 'Água +5 min' : (
             <>
               <span className="sm:hidden">Água +5 min</span>
               <span className="hidden sm:inline">Pegando água (+5 min)</span>

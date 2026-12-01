@@ -641,6 +641,9 @@ end $$;
 -- Iteração 10: anticoncepcional em cartela (comprimidos + pausa); null = remédio comum
 -- =====================================================================
 alter table medications add column if not exists pack jsonb;
+-- Cor e ícone do cartão em Cuidados; null = o app escolhe
+alter table medications add column if not exists color text check (color is null or length(color) <= 20);
+alter table medications add column if not exists icon text check (icon is null or length(icon) <= 20);
 
 -- =====================================================================
 -- Iteração 11: lista de compras do casal (qualquer um dos dois adiciona, marca e tira)

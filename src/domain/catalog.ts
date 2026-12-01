@@ -1,4 +1,4 @@
-import type { CalendarEvent, DateKey, EventKind, Medication, PartnerId, TimeKey } from './types'
+import type { CalendarEvent, CareColor, CareIcon, DateKey, EventKind, Medication, PartnerId, TimeKey } from './types'
 import { otherPartner } from './types'
 import { PACK_KINDS, packKindOf, validatePackStart, type PackKind } from './pillPack'
 
@@ -38,7 +38,16 @@ export function validateTimes(times: string[]): string | undefined {
 
 const sortTimes = (times: string[]) => [...times].sort()
 
-export interface MedicationInput {
+/** Escolha de cor e ícone; sem escolha o campo nem é gravado */
+export interface LookInput {
+  color?: CareColor | null
+  icon?: CareIcon | null
+}
+
+const pickedLook = (i: LookInput) => ({ ...(i.color ? { color: i.color } : {}), ...(i.icon ? { icon: i.icon } : {}) })
+const savedLook = (m: Medication): LookInput => ({ ...(m.color ? { color: m.color } : {}), ...(m.icon ? { icon: m.icon } : {}) })
+
+export interface MedicationInput extends LookInput {
   name: string
   dosage: string
   times: string[]
@@ -74,6 +83,7 @@ export function buildMedication(i: MedicationInput, owner: PartnerId, id: string
     lowStockThreshold: 5,
     delayMinutesThreshold: 30,
     ...prev,
+    ...pickedLook(i),
     id: prev?.id ?? id,
     kind: 'MED',
     ownerId: prev?.ownerId ?? owner,
@@ -99,6 +109,7 @@ export function medicationToInput(m: Medication): MedicationInput {
     shareWithPartner: m.notifyPartnerOnDelay,
     packKind: m.pack ? (packKindOf(m.pack) ?? '21_7') : 'NONE',
     packStart: m.pack?.startDate ?? '',
+    ...savedLook(m),
   }
 }
 
@@ -106,7 +117,7 @@ export function medicationToInput(m: Medication): MedicationInput {
 
 export type RoutineResponsible = 'ANY' | 'ME' | 'PARTNER'
 
-export interface RoutineInput {
+export interface RoutineInput extends LookInput {
   title: string
   times: string[]
   /** 0 = domingo. Vazio = todo dia */
@@ -133,6 +144,7 @@ export function buildRoutine(i: RoutineInput, viewer: PartnerId, id: string, now
     lowStockThreshold: 3,
     delayMinutesThreshold: 30,
     ...prev,
+    ...pickedLook(i),
     id: prev?.id ?? id,
     kind: 'ROUTINE',
     // rotina da casa: qualquer um confirma, então não tem dono
@@ -158,6 +170,7 @@ export function routineToInput(m: Medication, viewer: PartnerId): RoutineInput {
     responsible: !m.assignee ? 'ANY' : m.assignee === viewer ? 'ME' : 'PARTNER',
     stock: m.stockCount === null ? '' : String(m.stockCount),
     stockUnit: m.stockUnit ?? 'unidades',
+    ...savedLook(m),
   }
 }
 
