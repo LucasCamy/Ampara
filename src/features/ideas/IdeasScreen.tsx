@@ -1,20 +1,22 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useIsDesktop } from '../../components/Sheet'
 import { Button, Segmented, Title } from '../../components/ui'
-import { MessageCircleQuestion, MessagesSquare } from 'lucide-react'
+import { ChevronDown, MessageCircleQuestion, MessagesSquare, SlidersHorizontal } from 'lucide-react'
 import { ui } from '../../store/ui'
 import type { IdeaNature } from '../../domain/ideas'
 import { IDEA_NATURES } from '../../domain/ideas'
 import { buildIdeaTree, DEFAULT_FILTER, inboxOf, NATURE_LABEL, type IdeaFilter, type IdeaShow } from '../../domain/ideasView'
 import { ensureIdeaAreas } from '../../store/ideaActions'
 import { usePeople } from '../../store/hooks'
+import { SectionTabs, useSection, type SectionOption } from '../shell/SectionTabs'
 import { CaptureBox } from './CaptureBox'
 import { useIdeaData } from './ideaUi'
 import { InboxView } from './InboxView'
 import { MapView } from './MapView'
 import { OutlineView } from './OutlineView'
 
-type View = 'esboco' | 'mapa' | 'caixa'
+type View = 'esboco' | 'mapa'
+type IdeaSection = 'escrever' | 'ideias' | 'caixa'
 
 /** Ideias: soltar agora, ver com sentido depois (docs/08-ideias-segundo-cerebro.md). Só quem escreveu vê. */
 export function IdeasScreen() {
@@ -30,33 +32,58 @@ export function IdeasScreen() {
   const inbox = useMemo(() => inboxOf(data, viewer), [data, viewer])
   // mapa por padrão em telas largas, esboço no celular
   const current: View = view ?? (desktop ? 'mapa' : 'esboco')
+  const options: SectionOption<IdeaSection>[] = [
+    { value: 'escrever', label: 'Escrever' },
+    { value: 'ideias', label: 'Ideias' },
+    { value: 'caixa', label: `Caixa (${inbox.count})`, testId: 'ideas-view-caixa', ariaLabel: `Caixa de entrada, ${inbox.count} ${inbox.count === 1 ? 'item' : 'itens'}` },
+  ]
+  const section = useSection('ideias', options)
+  const filtered = filter.show !== DEFAULT_FILTER.show || filter.nature !== DEFAULT_FILTER.nature
 
   return (
-    <div className="flex flex-col gap-5" data-testid="ideas-screen">
-      <Title anchor="Ideias," rest="soltas agora, com sentido depois." />
-      {/* soltar o pensamento vem primeiro; conversar e perguntar ficam logo abaixo, lado a lado */}
-      <div className="flex flex-col gap-2">
-        <CaptureBox />
-        <div className="grid grid-cols-2 gap-2 sm:max-w-[520px]">
-          <Button block variant="secondary" icon={MessagesSquare} onClick={() => ui.openSheet('conversation')} data-testid="ideas-chat">Conversar</Button>
-          <Button block variant="secondary" icon={MessageCircleQuestion} onClick={() => ui.openSheet('askIdeas')} data-testid="ideas-ask" aria-label="Perguntar às minhas ideias">Perguntar</Button>
-        </div>
+    // o mapa usa a largura toda no computador; o resto fica numa coluna central
+    <div className={section === 'ideias' && current === 'mapa' ? undefined : 'lg:mx-auto lg:max-w-[680px]'} data-testid="ideas-screen">
+      <div className="mb-4">
+        <Title anchor="Ideias" />
       </div>
-      <Segmented<View>
-        label="Como ver suas ideias"
-        value={current}
-        onChange={setView}
-        stretch
-        options={[
-          { value: 'esboco', label: 'Esboço', testId: 'ideas-view-esboco' },
-          { value: 'mapa', label: 'Mapa', testId: 'ideas-view-mapa' },
-          { value: 'caixa', label: `Caixa de entrada (${inbox.count})`, shortLabel: `Caixa (${inbox.count})`, testId: 'ideas-view-caixa', ariaLabel: `Caixa de entrada, ${inbox.count} ${inbox.count === 1 ? 'item' : 'itens'}` },
-        ]}
-      />
-      {current !== 'caixa' ? <Filters filter={filter} onChange={setFilter} /> : null}
-      {current === 'esboco' ? <OutlineView key={`${viewer}-${filter.show}-${filter.nature}`} tree={tree} /> : null}
-      {current === 'mapa' ? <MapView tree={tree} data={data} owner={viewer} /> : null}
-      {current === 'caixa' ? <InboxView inbox={inbox} /> : null}
+      <SectionTabs tab="ideias" label="O que fazer nas Ideias" options={options} value={section} />
+
+      {/* escondido em vez de desmontado: o que está sendo escrito não se perde ao espiar outro assunto */}
+      <div className="flex flex-col gap-3" hidden={section !== 'escrever'}>
+        <CaptureBox />
+        <Button block variant="secondary" icon={MessagesSquare} onClick={() => ui.openSheet('conversation')} data-testid="ideas-chat">Conversar sobre uma ideia</Button>
+      </div>
+
+      {section === 'ideias' ? (
+        <div className="flex flex-col gap-4">
+          <Button block variant="secondary" icon={MessageCircleQuestion} onClick={() => ui.openSheet('askIdeas')} data-testid="ideas-ask">Perguntar às minhas ideias</Button>
+          <Segmented<View>
+            label="Como ver suas ideias"
+            value={current}
+            onChange={setView}
+            stretch
+            options={[
+              { value: 'esboco', label: 'Lista', testId: 'ideas-view-esboco' },
+              { value: 'mapa', label: 'Mapa', testId: 'ideas-view-mapa' },
+            ]}
+          />
+          <details className="group" data-testid="ideas-filters">
+            <summary className="press hoverable flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-[14px] border border-line px-3 text-[14px] font-semibold text-ink">
+              <span className="flex min-w-0 items-center gap-2">
+                <SlidersHorizontal size={16} aria-hidden className="shrink-0 text-muted" />
+                {filtered ? 'Filtro ligado' : 'Filtrar'}
+              </span>
+              <ChevronDown size={16} aria-hidden className="shrink-0 text-muted group-open:rotate-180" />
+            </summary>
+            <div className="pt-3">
+              <Filters filter={filter} onChange={setFilter} />
+            </div>
+          </details>
+          {current === 'esboco' ? <OutlineView key={`${viewer}-${filter.show}-${filter.nature}`} tree={tree} /> : <MapView tree={tree} data={data} owner={viewer} />}
+        </div>
+      ) : null}
+
+      {section === 'caixa' ? <InboxView inbox={inbox} /> : null}
     </div>
   )
 }
@@ -86,7 +113,7 @@ function Filters({ filter, onChange }: { filter: IdeaFilter; onChange: (f: IdeaF
           id={`${id}-nature`}
           value={filter.nature}
           onChange={(e) => onChange({ ...filter, nature: e.target.value as IdeaNature | 'TODAS' })}
-          className="min-h-11 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[16px] text-ink"
+          className="min-h-12 w-full rounded-[14px] border border-line-strong bg-surface px-3 text-[16px] text-ink"
           data-testid="ideas-nature"
         >
           {natures.map((n) => <option key={n} value={n}>{n === 'TODAS' ? 'Todos os tipos' : NATURE_LABEL[n]}</option>)}

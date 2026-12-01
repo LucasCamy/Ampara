@@ -6,7 +6,7 @@ import { COLLECTIONS, otherPartner, type Collections, type PartnerId, type Recur
 
 vi.mock('../../store/ui', async () => {
   const { createStore, useStore } = await import('../../store/createStore')
-  const store = createStore({ viewer: 'A' as PartnerId })
+  const store = createStore<{ viewer: PartnerId; sections?: Record<string, string> }>({ viewer: 'A' })
   return {
     uiStore: store,
     useUi: <S>(selector: (state: { viewer: PartnerId }) => S) => useStore(store, selector),
@@ -23,10 +23,12 @@ const transaction = (id: string, amountCents: number, other: Partial<Transaction
   id, amountCents, description: id, createdBy: 'A', paidBy: 'A', scope: 'PERSONAL', type: 'EXPENSE', status: 'CONFIRMED_SOLID', isSecretGift: false,
   category: 'HEALTH', splitRule: null, partnerAShareCents: amountCents, partnerBShareCents: 0, competenceDate: '2026-11-21', updatedAt: '', ...other,
 })
+/** No modo Casal a tela mostra um assunto por vez */
+const openSection = (section: string) => uiStore.set((state) => ({ ...state, sections: { financas: section } }))
 const render = () => renderToStaticMarkup(createElement(FinanceScreen))
 
 beforeEach(() => {
-  uiStore.set((state) => ({ ...state, viewer: 'A' }))
+  uiStore.set((state) => ({ ...state, viewer: 'A', sections: {} }))
   minuteClock.set(() => new Date('2026-11-21T12:00:00Z').getTime())
   dataStore.set(() => buildEmpty(new Date('2026-11-21T12:00:00Z'), 'SOLO'))
 })
@@ -121,6 +123,7 @@ describe('finanças em um espaço pessoal', () => {
   it.each(['SOLO', 'COUPLE'] as const)('oculta caixinhas desativadas no modo %s', (mode) => {
     dataStore.set(() => buildEmpty(new Date('2026-11-21T12:00:00Z'), mode))
     dataStore.set((state) => ({ ...state, profiles: { ...state.profiles, A: { ...state.profiles.A!, enabledModules: { cycle: true, shopping: true, goals: false } } } }))
+    openSection('planos')
     expect(render()).not.toContain('data-testid="goals-section"')
   })
 
@@ -129,7 +132,9 @@ describe('finanças em um espaço pessoal', () => {
     const html = render()
     expect(html).toContain('Escopo financeiro')
     expect(html).toContain('Encontro de contas')
-    expect(html).toContain('data-testid="goals-section"')
+    expect(html).not.toContain('data-testid="goals-section"')
+    openSection('planos')
+    expect(render()).toContain('data-testid="goals-section"')
     expect(html).not.toContain('data-testid="solo-finance"')
   })
 })

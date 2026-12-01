@@ -12,7 +12,7 @@ export function OutlineView({ tree }: { tree: AreaNode[] }) {
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const total = tree.reduce((n, a) => n + a.ideaCount, 0)
   if (!total && tree.every((a) => !a.topics.length)) {
-    return <EmptyState icon={Lightbulb} title="Nenhuma ideia organizada ainda." text="Solte um pensamento acima. Depois, organize pela Caixa de entrada." />
+    return <EmptyState icon={Lightbulb} title="Nenhuma ideia organizada ainda." text="Solte um pensamento em Escrever. Depois, organize pela Caixa." />
   }
   return (
     <ul className="flex flex-col gap-3" data-testid="ideas-outline">

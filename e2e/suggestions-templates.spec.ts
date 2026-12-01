@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, PASSWORDS, setEnergy, skipTour, test, type Page } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, PASSWORDS, setEnergy, skipTour, test, type Page, goSection } from './fixtures'
 
 async function solo(page: Page) {
   await at(page, '10:00')
@@ -16,6 +16,7 @@ test('ideia pronta cria rotina em um toque e Desfazer tira a inclusão', async (
   void errors
   await solo(page)
   await goTab(page, 'rotinas')
+  await goSection(page, 'rotinas')
   await page.getByTestId('ideas-routines').click()
   const sheet = page.getByTestId('sheet-templates')
   await sheet.getByTestId('template-routine-water').click()

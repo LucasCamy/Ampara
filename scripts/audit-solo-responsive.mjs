@@ -80,12 +80,15 @@ try {
     const visible = (id) => page.locator(`[data-testid="${id}"]:visible`).first()
     const go = async (tab) => {
       await page.evaluate((value) => { location.hash = '#/' + value; window.scrollTo(0, 0) }, tab)
-      const ready = { hoje: '[data-testid=today-normal], [data-testid=today-overload]', agenda: '[data-testid=agenda-DAY]', nos: '[data-testid=shopping-section]', rotinas: '[data-testid=add-routine]', financas: '[data-testid=solo-finance]', ajustes: '[data-testid=settings-group-casal]' }
+      const ready = { hoje: '[data-testid=today-normal], [data-testid=today-overload]', agenda: '[data-testid=agenda-DAY]', nos: '[data-testid=shopping-section]', rotinas: '[data-testid=section-remedios]', financas: '[data-testid=solo-finance]', ajustes: '[data-testid=settings-group-casal]' }
       await page.locator(ready[tab]).first().waitFor()
     }
     const settings = async (group) => { await go('ajustes'); await byId(`settings-group-${group}`).click() }
     const close = async () => { await page.keyboard.press('Escape'); await page.clock.runFor(350); await page.locator('[role=dialog]').waitFor({ state: 'detached' }) }
-    const open = async (id, kind) => { await dismissToasts(); await visible(id).click(); await byId(`sheet-${kind}`).waitFor(); await page.clock.runFor(350) }
+    const open = async (id, kind) => {
+      await dismissToasts()
+      if (['dock-task', 'dock-expense', 'quick-capture'].includes(id)) { await visible('dock-add').click(); await byId('sheet-add').waitFor(); await page.clock.runFor(350) }
+      await visible(id).click(); await byId(`sheet-${kind}`).waitFor(); await page.clock.runFor(350) }
     const save = async (id) => { await page.locator('[role=dialog][aria-modal=true]').getByTestId(id).click(); await page.clock.runFor(350); await page.locator('[role=dialog]').waitFor({ state: 'detached' }) }
     const dismissToasts = async () => {
       for (let round = 0; round < 3; round++) {
@@ -97,10 +100,11 @@ try {
       }
     }
     const energy = async (level) => {
-      const toggle = visible('battery-toggle')
-      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
-      await visible(`energy-${level}`).click()
-      if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click()
+      await visible('menu-open').click()
+      await byId('sheet-menu').waitFor()
+      await page.clock.runFor(350)
+      await byId(`energy-${level}`).click()
+      await close()
     }
     try {
       await page.clock.install({ time: new Date('2026-11-21T10:00:00-04:00') })
@@ -142,6 +146,7 @@ try {
       await byId('new-med-stock').fill('3')
       await check('sheet-medication')
       await save('new-med-save')
+      await byId('section-rotinas').click()
       await open('ideas-routines', 'templates')
       await check('sheet-templates-routines')
       await byId('template-routine-water').click()
@@ -186,7 +191,7 @@ try {
       await energy('OVERLOAD')
       await check('today-overload')
       const canWait = byId('can-wait')
-      if (await canWait.count()) { await canWait.click(); await check('today-overload-expanded') }
+      if (await canWait.count()) { await canWait.locator(':scope > summary').click(); await check('today-overload-expanded') }
       await energy('MEDIUM')
       await dismissToasts()
 
@@ -196,6 +201,8 @@ try {
       await check('space')
       await go('rotinas')
       await check('routines')
+      await page.evaluate(() => (location.hash = '#/ideias'))
+      for (const part of ['section-escrever', 'section-ideias', 'ideas-view-caixa']) { await byId(part).click(); await check(`ideas-${part}`) }
       await go('financas')
       await check('finance')
       for (const group of ['casal', 'nuvem', 'aparelho', 'atalhos']) { await settings(group); await check(`settings-${group}`) }

@@ -53,23 +53,61 @@ export async function open(page: Page, path = '/', opts: { tour?: boolean } = {}
 
 export const inviteOf = (page: Page) => invites.get(page) ?? ''
 
-export const quick = (page: Page, kind: 'task' | 'expense' | 'med' | 'sos') => visible(page, `dock-${kind}`, `side-quick-${kind}`).click()
+/** "Ajuda" fica sempre à vista; as outras capturas passam pelo botão "Anotar" */
+export async function quick(page: Page, kind: 'task' | 'expense' | 'med' | 'sos') {
+  if (kind === 'sos') return visible(page, 'dock-sos').click()
+  await visible(page, 'dock-add').click()
+  // dentro da gaveta aberta: a que está saindo ainda existe por instantes
+  await page.getByTestId('sheet-add').getByTestId(`dock-${kind}`).click()
+}
 
-export const goTab = (page: Page, tab: 'hoje' | 'agenda' | 'nos' | 'rotinas' | 'financas' | 'ideias' | 'ajustes') =>
-  tab === 'ajustes'
-    ? page.locator('[data-testid="side-ajustes"]:visible, button[aria-label="Ajustes e atalhos do iPhone"]:visible').first().click()
-    : visible(page, `nav-${tab}`, `side-${tab}`).click()
+/** Captura livre (voz ou frase solta), dentro de "Anotar" */
+export async function openCapture(page: Page) {
+  await visible(page, 'dock-add').click()
+  await page.getByTestId('sheet-add').getByTestId('quick-capture').click()
+}
+
+/** Menu "Você": pessoa, bateria, ajustes, tema e bloqueio */
+export async function openMenu(page: Page) {
+  if (!(await page.getByTestId('sheet-menu').count())) await visible(page, 'menu-open').click()
+  await expect(page.getByTestId('sheet-menu')).toBeVisible()
+}
+
+export async function closeMenu(page: Page) {
+  await page.getByTestId('sheet-menu').getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByTestId('sheet-menu')).toHaveCount(0)
+}
+
+/** Telas divididas em assuntos (Nós, Cuidados, Finanças) */
+export const goSection = (page: Page, section: 'compras' | 'juntos' | 'datas' | 'remedios' | 'rotinas' | 'ciclo' | 'resumo' | 'gastos' | 'planos') =>
+  page.getByTestId(`section-${section}`).click()
+
+export async function goTab(page: Page, tab: 'hoje' | 'agenda' | 'nos' | 'rotinas' | 'financas' | 'ideias' | 'ajustes') {
+  if (tab !== 'ajustes') return visible(page, `nav-${tab}`, `side-${tab}`).click()
+  const side = page.locator('[data-testid="side-ajustes"]:visible')
+  if (await side.count()) return side.click()
+  await openMenu(page)
+  await page.getByTestId('sheet-menu').getByTestId('topbar-settings').click()
+}
 
 /** Ajustes é dividido em grupos (Casal, Nuvem, Aparelho, Atalhos) */
 export async function goSettings(page: Page, group: 'casal' | 'nuvem' | 'aparelho' | 'atalhos') {
   await goTab(page, 'ajustes')
   await page.getByTestId(`settings-group-${group}`).click()
+  if (group !== 'aparelho') return
+  // os assuntos abrem um por vez no app; o teste abre todos para alcançar qualquer controle
+  await expect(page.getByTestId('fold-sobre')).toBeVisible()
+  await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('details[data-testid^="fold-"]').forEach((d) => {
+    d.removeAttribute('name')
+    d.open = true
+  }))
 }
 
 /** Trocar de pessoa exige autenticar a outra pessoa (primeiro acesso usa o convite) */
 export async function setViewer(page: Page, who: 'A' | 'B') {
-  const radio = visible(page, `viewer-${who}`)
-  if ((await radio.getAttribute('aria-checked')) === 'true') return
+  await openMenu(page)
+  const radio = page.getByTestId('sheet-menu').getByTestId(`viewer-${who}`)
+  if ((await radio.getAttribute('aria-checked')) === 'true') return closeMenu(page)
   await radio.click()
   await expect(page.getByTestId('app')).toHaveCount(0)
   await ready(page)
@@ -83,15 +121,38 @@ export async function setViewer(page: Page, who: 'A' | 'B') {
     await page.getByTestId('login-submit').click()
   }
   await expect(page.getByTestId('app')).toBeVisible({ timeout: 15_000 })
-  await expect(visible(page, `viewer-${who}`)).toHaveAttribute('aria-checked', 'true')
+  await expectViewer(page, who)
+}
+
+export async function expectViewer(page: Page, who: 'A' | 'B') {
+  await openMenu(page)
+  await expect(page.getByTestId('sheet-menu').getByTestId(`viewer-${who}`)).toHaveAttribute('aria-checked', 'true')
+  await closeMenu(page)
 }
 
 export async function setEnergy(page: Page, level: 'FULL' | 'MEDIUM' | 'OVERLOAD') {
-  const toggle = page.locator('[data-testid="battery-toggle"]:visible')
-  if (await toggle.count()) {
-    if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
-  }
-  await visible(page, `energy-${level}`).click()
+  await openMenu(page)
+  await page.getByTestId('sheet-menu').getByTestId(`energy-${level}`).click()
+  await closeMenu(page)
+}
+
+/** Cuidados: o estoque fica recolhido em "Estoque e rede de apoio" */
+export async function openStock(page: Page) {
+  const stock = page.getByTestId('med-stock')
+  await expect(stock).toBeVisible()
+  if ((await stock.getAttribute('open')) === null) await stock.locator('summary').click()
+}
+
+/** Ideias > Ideias > Lista */
+export async function ideasList(page: Page) {
+  await page.getByTestId('section-ideias').click()
+  await page.getByTestId('ideas-view-esboco').click()
+}
+
+/** Os filtros das Ideias ficam recolhidos em "Filtrar" */
+export async function openIdeaFilters(page: Page) {
+  const filters = page.getByTestId('ideas-filters')
+  if ((await filters.getAttribute('open')) === null) await filters.locator('summary').click()
 }
 
 export async function noHorizontalOverflow(page: Page) {

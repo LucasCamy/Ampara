@@ -1,4 +1,4 @@
-import { at, expect, goSettings, goTab, noHorizontalOverflow, PASSWORDS, skipTour, test, type Page } from './fixtures'
+import { at, expect, goSettings, goTab, noHorizontalOverflow, PASSWORDS, skipTour, test, type Page, openCapture, openMenu } from './fixtures'
 
 async function solo(page: Page) {
   await at(page, '10:00')
@@ -46,7 +46,7 @@ test('captura livre entende gasto e funciona sem API de reconhecimento de voz', 
     Object.defineProperty(window, 'webkitSpeechRecognition', { configurable: true, value: undefined })
   })
   await solo(page)
-  await page.locator('[data-testid="quick-capture"]:visible').click()
+  await openCapture(page)
   const sheet = page.getByTestId('sheet-quickCapture')
   await sheet.getByTestId('quick-input').fill('gastei 35 na farmácia')
   await expect(sheet).toContainText('35,00')
@@ -80,7 +80,7 @@ test('ditado recebe a frase final depois de Parar e ignora resultado após ediç
     Object.defineProperty(window, 'webkitSpeechRecognition', { configurable: true, value: Recognition })
   })
   await solo(page)
-  await page.locator('[data-testid="quick-capture"]:visible').click()
+  await openCapture(page)
   const sheet = page.getByTestId('sheet-quickCapture')
   const mic = sheet.getByTestId('quick-mic')
   await mic.click()
@@ -94,7 +94,7 @@ test('ditado recebe a frase final depois de Parar e ignora resultado após ediç
   await goTab(page, 'financas')
   await expect(page.getByTestId('solo-realized')).toContainText('35,00')
 
-  await page.locator('[data-testid="quick-capture"]:visible').click()
+  await openCapture(page)
   await mic.click()
   await mic.click()
   await sheet.getByTestId('quick-input').fill('ligar na clínica amanhã')
@@ -105,7 +105,7 @@ test('ditado recebe a frase final depois de Parar e ignora resultado após ediç
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
   await page.evaluate(() => (window as unknown as { lateVoice(): void }).lateVoice())
-  await page.locator('[data-testid="quick-capture"]:visible').click()
+  await openCapture(page)
   await expect(sheet.getByTestId('quick-input')).toHaveValue('')
 })
 
@@ -130,7 +130,8 @@ test('Ouvir meu dia chama a fala no toque e para ao bloquear o cofre', async ({ 
   expect(spoken).toHaveLength(1)
   expect(spoken[0]).toContain('Vamos com calma')
   const before = await page.evaluate(() => (window as unknown as { speechCancels: number }).speechCancels)
-  await page.locator('[data-testid="lock"]:visible').click()
+  await openMenu(page)
+  await page.getByTestId('sheet-menu').getByTestId('lock').click()
   await expect(page.getByTestId('login-form')).toBeVisible()
   expect(await page.evaluate(() => (window as unknown as { speechCancels: number }).speechCancels)).toBeGreaterThan(before)
 })

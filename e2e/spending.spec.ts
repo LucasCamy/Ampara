@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, quick, setViewer, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, quick, setViewer, shot, test, goSection } from './fixtures'
 
 /** "Para onde foi" (relógio 2026-11-05; exemplo: Supermercado 300, Energia 200, Delivery 120 do casal) */
 test('para onde foi: categorias ranqueadas, comparação e presente fora da visão do par', async ({ page, errors }, info) => {
@@ -9,6 +9,7 @@ test('para onde foi: categorias ranqueadas, comparação e presente fora da vis�
   await goTab(page, 'financas')
 
   const couple = page.getByTestId('spend-couple')
+  await goSection(page, 'gastos')
   await expect(couple).toContainText('R$ 620,00 no total')
   await expect(couple.getByTestId('spend-row').first()).toHaveAttribute('data-category', 'MARKET')
   await expect(couple.getByTestId('spend-row').nth(0)).toContainText('R$ 300,00 · 48%')

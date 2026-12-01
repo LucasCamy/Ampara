@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, showTodayFeed, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, showTodayFeed, test, goSection } from './fixtures'
 
 /** Exemplo do seed: ela fez check-in "Preciso de colo" e tem a lista do que a acalma */
 test('check-in do dia e o que me acalma: o par lê e sabe como ajudar', async ({ page, errors }, info) => {
@@ -40,6 +40,7 @@ test('check-in do dia e o que me acalma: o par lê e sabe como ajudar', async ({
 
   // a minha lista: adiciona, recusa repetido, tira; a dela só leitura
   await goTab(page, 'nos')
+  await goSection(page, 'juntos')
   const section = page.getByTestId('comfort-section')
   await section.getByTestId('comfort-input').fill('Café passado na hora')
   await section.getByTestId('comfort-add').click()

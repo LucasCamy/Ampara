@@ -1,5 +1,5 @@
 import { firstName } from '../../domain/format'
-import { HandHeart, Lightbulb, Package, Pill, Plus, Repeat, ShoppingCart } from 'lucide-react'
+import { ChevronDown, HandHeart, Lightbulb, Package, Pill, Plus, Repeat, ShoppingCart } from 'lucide-react'
 import { useMemo } from 'react'
 import { DoseActions, DoseStatus, doseBorder } from '../../components/domain'
 import { Button, cx, EditButton, EmptyState, OwnerTag, SectionHeader, StatusBadge, Switch, Title } from '../../components/ui'
@@ -17,6 +17,9 @@ import { addMedicationToShopping } from '../../store/shoppingActions'
 import { ui } from '../../store/ui'
 import { CycleSection } from '../cycle/CycleSection'
 import { PACK_LATE_HINT, PackLine } from './PackInfo'
+import { SectionTabs, useSection, type SectionOption } from '../shell/SectionTabs'
+
+type CareSection = 'remedios' | 'rotinas' | 'ciclo'
 
 const WEEK = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
@@ -27,6 +30,12 @@ export function RoutinesScreen() {
   const { viewer, me, partner, profiles } = usePeople()
   const showCycle = me.enabledModules?.cycle ?? !isSolo
   const state = useData((s) => s)
+  const options: SectionOption<CareSection>[] = [
+    { value: 'remedios', label: 'Remédios' },
+    { value: 'rotinas', label: 'Rotinas' },
+    ...(showCycle ? [{ value: 'ciclo' as const, label: 'Ciclo' }] : []),
+  ]
+  const section = useSection('rotinas', options)
 
   const d = useMemo(() => {
     const doses = dosesFor(state, viewer, today, now)
@@ -49,16 +58,14 @@ export function RoutinesScreen() {
   }, [state, viewer, today, now])
 
   return (
-    <div>
-      <div className="mb-5">
-        <Title anchor="Cuidados," rest="no seu ritmo." />
-        <p className="mt-2 max-w-[60ch] text-[14px] text-muted">
-          <strong className="text-ink">Já engoli</strong> registra a hora. <strong className="text-ink">Pegando água</strong> lembra de novo em 5 minutos.
-        </p>
+    <div className="lg:mx-auto lg:max-w-[680px]">
+      <div className="mb-4">
+        <Title anchor="Cuidados" />
       </div>
+      <SectionTabs tab="rotinas" label="Assunto" options={options} value={section} />
 
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-        <section aria-labelledby="meds-hoje">
+      <div className="flex flex-col gap-6">
+        {section === 'remedios' ? <section aria-labelledby="meds-hoje">
           <SectionHeader
             id="meds-hoje"
             title="Medicamentos de hoje"
@@ -88,20 +95,9 @@ export function RoutinesScreen() {
             </ul>
           )}
 
-          {d.myMeds.length ? (
-            <>
-              <h3 className="mt-6 mb-2 text-[15px] font-bold text-ink">{isSolo ? 'Estoque dos seus remédios' : 'Estoque e rede de apoio'}</h3>
-              <ul className="flex flex-col gap-3">
-                {d.myMeds.map((m) => (
-                  <MedSettings key={m.id} med={m} partnerName={firstName(partner.displayName)} />
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </section>
+        </section> : null}
 
-        <div className="flex flex-col gap-6">
-          <section aria-labelledby="rotinas-casa">
+          {section === 'rotinas' ? <section aria-labelledby="rotinas-casa">
             <SectionHeader
               id="rotinas-casa"
               title={isSolo ? 'Minhas rotinas' : 'Rotinas da casa'}
@@ -169,9 +165,9 @@ export function RoutinesScreen() {
               })}
             </ul>
             <Button block size="sm" variant="ghost" icon={Lightbulb} className="mt-2" onClick={() => ui.openSheet('templates', { group: 'routines' })} data-testid="ideas-routines">Ideias prontas de rotina</Button>
-          </section>
+          </section> : null}
 
-          {!isSolo ? <section aria-labelledby="rede-apoio">
+          {section === 'remedios' && !isSolo ? <section aria-labelledby="rede-apoio">
             <SectionHeader id="rede-apoio" title={`Rede de apoio de ${firstName(partner.displayName)}`} rest="· só o que foi compartilhado" />
             {d.partnerDoses.length === 0 ? (
               <p className="rounded-[18px] border border-dashed border-line-strong p-4 text-[14px] text-muted">
@@ -202,8 +198,25 @@ export function RoutinesScreen() {
             )}
           </section> : null}
 
-          {showCycle ? <CycleSection /> : null}
-        </div>
+          {/* consulta de vez em quando: fica recolhido para não disputar atenção com a dose de agora */}
+          {section === 'remedios' && d.myMeds.length ? (
+            <details className="group" data-testid="med-stock">
+              <summary className="press hoverable flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 rounded-[18px] border border-line bg-surface px-4 text-[15px] font-semibold text-ink">
+                <span className="flex min-w-0 items-center gap-2">
+                  <Package size={18} aria-hidden className="shrink-0 text-muted" />
+                  {isSolo ? 'Estoque dos seus remédios' : 'Estoque e rede de apoio'}
+                </span>
+                <ChevronDown size={18} aria-hidden className="shrink-0 text-muted group-open:rotate-180" />
+              </summary>
+              <ul className="mt-3 flex flex-col gap-3">
+                {d.myMeds.map((m) => (
+                  <MedSettings key={m.id} med={m} partnerName={firstName(partner.displayName)} />
+                ))}
+              </ul>
+            </details>
+          ) : null}
+
+          {section === 'ciclo' ? <CycleSection /> : null}
       </div>
     </div>
   )

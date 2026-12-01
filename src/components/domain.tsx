@@ -1,5 +1,6 @@
 import { firstName } from '../domain/format'
-import { Brain, Check, CircleCheck, CircleDashed, Clock, LifeBuoy, Mail, MoveRight, Zap } from 'lucide-react'
+import { Brain, Check, CircleCheck, CircleDashed, Clock, Ellipsis, LifeBuoy, Mail, MoveRight, Zap } from 'lucide-react'
+import { useState } from 'react'
 import { formatClock, formatDuration } from '../domain/format'
 import type { DoseView } from '../domain/medication'
 import { minutesLate } from '../domain/medication'
@@ -102,12 +103,15 @@ export function EffortTag({ effort }: { effort: Task['effort'] }) {
   )
 }
 
-/** Linha de tarefa com conclusão em 1 toque e ações rápidas direto no card (ARQ-D) */
+/** Linha de tarefa com conclusão em 1 toque. Adiar, enviar e ajuda ficam em "Mais opções" quando há várias. */
 export function TaskRow({
   task,
   actions = ['help'],
+  hideTime,
 }: {
   task: Task
+  /** quando a hora já está numa coluna ao lado */
+  hideTime?: boolean
   actions?: ('help' | 'postpone' | 'send')[]
 }) {
   const { viewer, partner, profiles } = usePeople()
@@ -117,6 +121,10 @@ export function TaskRow({
   const sentByMe = task.sentBy === viewer && task.assignedTo !== viewer
   const canPostpone = !done && actions.includes('postpone')
   const canSend = !done && !isSolo && actions.includes('send') && task.assignedTo === viewer
+  // uma ação só (ajuda) fica direto no cartão; várias viram um botão, para a lista não virar uma parede de botões
+  const grouped = canPostpone || canSend
+  const [more, setMore] = useState(false)
+  const canHelp = !done && actions.includes('help')
   const quick = 'press hoverable inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[12px] border border-line px-2 text-[14px] font-semibold text-action'
   return (
     <li
@@ -144,7 +152,7 @@ export function TaskRow({
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <OwnerTag tone={toneOf(task.assignedTo)}>{ownerLabel(task.assignedTo, viewer, partner)}</OwnerTag>
             <EffortTag effort={task.effort} />
-            {task.dueTime ? <span className="font-data text-[13px] text-muted">{task.dueTime}</span> : null}
+            {task.dueTime && !hideTime ? <span className="font-data text-[13px] text-muted">{task.dueTime}</span> : null}
             {sentToMe ? (
               <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-couple">
                 <Mail size={13} aria-hidden /> Enviada por {firstName(profiles[task.sentBy!].displayName)}
@@ -162,7 +170,18 @@ export function TaskRow({
             ) : null}
           </div>
         </div>
-        {!done && actions.includes('help') ? (
+        {grouped ? (
+          <button
+            type="button"
+            onClick={() => setMore((m) => !m)}
+            aria-expanded={more}
+            aria-label={`Mais opções: ${task.title}`}
+            data-testid="task-more"
+            className={cx('press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px]', more ? 'bg-subtle text-ink' : 'hoverable text-muted')}
+          >
+            <Ellipsis size={20} aria-hidden />
+          </button>
+        ) : canHelp ? (
           <button
             type="button"
             onClick={() => ui.openSheet('sos', { taskId: task.id })}
@@ -173,17 +192,22 @@ export function TaskRow({
           </button>
         ) : null}
       </div>
-      {/* ações na largura toda do cartão, em colunas iguais */}
-      {canPostpone || canSend ? (
-        <div className={cx('mt-2 grid gap-2', canPostpone && canSend ? 'grid-cols-2' : 'grid-cols-1')}>
+      {/* ações na largura toda do cartão, uma por linha: o nome inteiro, sem apertar */}
+      {grouped && more ? (
+        <div className="mt-2 grid grid-cols-1 gap-2">
           {canPostpone ? (
             <button type="button" onClick={() => postponeTask(task.id)} aria-label={`Adiar para amanhã: ${task.title}`} className={quick}>
-              <MoveRight size={15} aria-hidden /> Amanhã
+              <MoveRight size={15} aria-hidden /> Deixar para amanhã
             </button>
           ) : null}
           {canSend ? (
             <button type="button" onClick={() => sendTaskToPartner(task.id)} aria-label={`Enviar para ${firstName(partner.displayName)}: ${task.title}`} className={quick}>
-              <Mail size={15} aria-hidden /> Enviar
+              <Mail size={15} aria-hidden /> Enviar para {firstName(partner.displayName)}
+            </button>
+          ) : null}
+          {canHelp ? (
+            <button type="button" onClick={() => ui.openSheet('sos', { taskId: task.id })} aria-label={`${isSolo ? 'Destravar' : 'Pedir ajuda com'}: ${task.title}`} className={quick}>
+              <LifeBuoy size={15} aria-hidden /> {isSolo ? 'Destravar' : 'Pedir ajuda'}
             </button>
           ) : null}
         </div>

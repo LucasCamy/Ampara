@@ -1,5 +1,6 @@
 import { firstName } from '../../domain/format'
 import { ArrowRightLeft, CircleCheck, CircleDashed, Eye, EyeOff, Gift, Lock, ReceiptText, User, Users } from 'lucide-react'
+import { SectionTabs, useSection, type SectionOption } from '../shell/SectionTabs'
 import { GoalsSection } from './GoalsSection'
 import { RulesSection } from './RulesSection'
 import { SpendingSummary } from './SpendingSummary'
@@ -22,6 +23,12 @@ import { possessive, toneOf, useCouple, useIsSolo, usePeople } from '../../store
 import { ui } from '../../store/ui'
 
 type FinTab = 'US' | 'MINE' | 'PARTNER'
+type CoupleSection = 'resumo' | 'gastos' | 'planos'
+const COUPLE_SECTIONS: SectionOption<CoupleSection>[] = [
+  { value: 'resumo', label: 'Contas' },
+  { value: 'gastos', label: 'Gastos' },
+  { value: 'planos', label: 'Planos' },
+]
 
 export function FinanceScreen() {
   const now = useNow()
@@ -35,10 +42,11 @@ export function FinanceScreen() {
   const step = (n: number) => setMonth((m) => (Math.abs(monthsFrom(current, shiftMonth(m, n))) <= 24 ? shiftMonth(m, n) : m))
 
   return (
-    <div>
+    // contas do casal: uma coluna centralizada; as visões pessoais seguem em duas
+    <div className={cx(!isSolo && tab === 'US' && 'lg:mx-auto lg:max-w-[680px]')}>
       <div className="mb-4">
         {/* título fixo: o mês fica só no seletor abaixo (trocar o mês no título mudava o tamanho e quebrava a linha) */}
-        <Title anchor="Finanças," rest="claras e leves." />
+        <Title anchor="Finanças" />
       </div>
       {/* de quem + qual mês: empilhados no celular, lado a lado no computador */}
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
@@ -103,13 +111,16 @@ function CoupleTab({ month, monthLabel, isCurrent, today }: { month: string; mon
     }
   }, [txMap, month, viewer, profiles])
   const coupleTx = useMemo(() => visibleTransactions(Object.values(txMap), viewer, profiles).filter((t) => t.scope === 'COUPLE'), [txMap, viewer, profiles])
+  const section = useSection('financas', COUPLE_SECTIONS)
   const plan = settlementPlan(d.balance.netCents)
   const sentence = describeBalance(d.balance.netCents, viewer, profiles, monthLabel)
   const lastDay = new Date(parseDateKey(`${month}-01`).getFullYear(), parseDateKey(`${month}-01`).getMonth() + 1, 0).getDate()
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
-      <div className="flex flex-col gap-6">
+    <div>
+      <SectionTabs tab="financas" label="Assunto das contas do casal" options={COUPLE_SECTIONS} value={section} />
+      <div className="flex min-w-0 flex-col gap-6">
+      {section === 'resumo' ? <>
       <section className={cx('module p-4 sm:p-6', plan ? '' : 'ledger-ok')} aria-labelledby="encontro" data-testid="balance-card">
         <p id="encontro" className="text-[12px] font-bold text-muted">
           Encontro de contas · {monthLabel}
@@ -180,6 +191,9 @@ function CoupleTab({ month, monthLabel, isCurrent, today }: { month: string; mon
           )}
         </section>
 
+        </> : null}
+
+        {section === 'gastos' ? <>
         <section aria-labelledby="lancamentos">
           <SectionHeader
             id="lancamentos"
@@ -192,7 +206,7 @@ function CoupleTab({ month, monthLabel, isCurrent, today }: { month: string; mon
             }
           />
           {d.confirmed.length === 0 && d.settlements.length === 0 ? (
-            <EmptyState icon={ReceiptText} title="Nenhum gasto do casal ainda." text="Registre em 1 toque no botão Gasto." />
+            <EmptyState icon={ReceiptText} title="Nenhum gasto do casal ainda." text="Toque em Anotar e escolha Gasto." />
           ) : (
             <ul className="flex flex-col gap-2" data-testid="couple-list">
               {d.confirmed.map((t) => {
@@ -225,14 +239,14 @@ function CoupleTab({ month, monthLabel, isCurrent, today }: { month: string; mon
           )}
         </section>
 
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-6">
         <SpendingSummary transactions={coupleTx} month={month} current={today.slice(0, 7)} tone="us" whose="do casal" testId="spend-couple" />
+        </> : null}
 
+        {section === 'planos' ? <>
         <RulesSection scope="COUPLE" />
 
         <GoalsSection />
+        </> : null}
       </div>
     </div>
   )

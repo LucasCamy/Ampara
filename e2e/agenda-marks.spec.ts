@@ -22,7 +22,7 @@ test('agenda única: data especial, semana de cuidado do par e privacidade do ci
   await shot(page, '85-agenda-unica', info.project.name)
 
   // filtro "Nós": a data do casal fica; o ciclo dela (dela) sai
-  await page.getByRole('radio', { name: 'Nós' }).click()
+  await page.getByTestId('agenda-scope').selectOption('US')
   await expect(marks.filter({ hasText: '3 anos de namoro' })).toHaveCount(1)
   await page.getByRole('gridcell', { name: /^5 de novembro/ }).click()
   await expect(marks.filter({ hasText: 'Semana de mais cuidado' })).toHaveCount(0)

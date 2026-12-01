@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Download } from '@playwright/test'
-import { expect, goSettings, goTab, noHorizontalOverflow, open, PASSWORDS, quick, setViewer, skipTour, test, type Page } from './fixtures'
+import { expect, goSettings, goTab, noHorizontalOverflow, open, PASSWORDS, quick, setViewer, skipTour, test, type Page, openMenu } from './fixtures'
 import { FAKE_URL, FakeSupabase } from './fake-supabase'
 
 // eslint-disable-next-line no-empty-pattern -- o Playwright exige desestruturar as fixtures
@@ -139,7 +139,8 @@ for (const who of ['A', 'B'] as const) {
     await expect(page.getByTestId('settings-invite')).toBeVisible({ timeout: 15_000 })
     const code = await inviteCode(page)
     expect(code).toMatch(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/)
-    await page.locator(`[data-testid="viewer-${otherOf(who)}"]:visible`).click()
+    await openMenu(page)
+  await page.locator(`[data-testid="viewer-${otherOf(who)}"]:visible`).click()
     await page.getByTestId('activate-code').fill(code)
     await page.getByTestId('activate-password').fill(PASSWORDS[otherOf(who)])
     await page.getByTestId('activate-password2').fill(PASSWORDS[otherOf(who)])

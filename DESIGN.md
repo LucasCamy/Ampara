@@ -16,7 +16,7 @@
 
 | Origem | O que entra no Ampara |
 |---|---|
-| ARQ-E (Saúde) | Containers `rounded-[28px]`, título bicolor (âncora em `--ink` + complemento em `--muted`), Dock flutuante de captura, triagem do Pedido de Apoio em 3 cliques |
+| ARQ-E (Saúde) | Containers `rounded-[28px]`, título bicolor (âncora em `--ink` + complemento em `--muted`), botão flutuante de captura, triagem do Pedido de Apoio em 3 cliques |
 | ARQ-D (Boutique) | Temperatura orgânica (`#F7F6F2` / `#0A0F1D`), ação rápida direto no card, `Toast` no topo com `[Desfazer]` de 5 s |
 
 ## Tokens de cor
@@ -114,14 +114,18 @@ Marcadores do calendário mensal: `●` compromisso do casal (`--couple`), `▲`
 
 | Largura | Composição |
 |---|---|
-| `< 640px` | Top bar compacta, conteúdo em pilha, Dock flutuante acima da Bottom Nav de 5 abas (Hoje, Agenda, Nós, Cuidados, Finanças) ou 6 com o módulo Ideias ligado (rótulos em 11px; conferido em 360px) |
+| `< 640px` | Top bar de uma linha, conteúdo em pilha, botão "Anotar" flutuante acima da Bottom Nav de 5 abas (Hoje, Agenda, Nós, Cuidados, Finanças) ou 6 com o módulo Ideias ligado (rótulos em 11px; conferido em 360px) |
 | `640-1023px` | Mesmo esquema com conteúdo centralizado em 640px e cards em 2 colunas onde couber |
-| `>= 1024px` | Sidebar 248px (navegação + captura rápida), conteúdo em 2 colunas, sem Dock |
+| `>= 1024px` | Sidebar 264px (Anotar, Ajuda, navegação, menu "Você"); Hoje em 2 colunas, telas divididas em assuntos numa coluna central de 680px |
 
 ## Componentes-chave
 
-- `TopBar`: seletor de perspectiva `[Lucas | Parceira]`, bateria mental, status de sync, tema.
-- `Dock`: `+ Tarefa`, `+ Gasto`, `Remédio`, `Ajuda` (alvos 52px, `rounded-[24px]`).
+- `TopBar`: marca, status de sync (só ícone quando está em dia), `Ajuda` e o botão "Você" (nome + bateria).
+- `AddButton` ("Anotar"): um botão que abre Tarefa, Gasto, Remédio e Falar ou escrever solto.
+- Menu "Você": quem está usando, bateria mental, Ajustes, tema e bloqueio.
+- `SectionTabs`: um assunto por vez em Nós (Compras, Juntos, Datas), Cuidados (Remédios, Rotinas, Ciclo) e Finanças do casal (Contas, Gastos, Planos) e Ideias (Escrever, Ideias, Caixa).
+- Agenda: "De quem" é uma lista ao lado do título; o Dia é uma lista só (Com hora marcada, depois Quando der), sem horas vazias; "Marcar compromisso" fica no fim.
+- `TaskRow` com várias ações mostra um botão "Mais opções"; adiar, enviar e ajuda abrem embaixo.
 - `Sheet`: bottom sheet no mobile, diálogo centralizado no desktop. Foco preso, `Esc` fecha, foco volta ao gatilho.
 - `Toast`: topo, `aria-live="polite"`, botão `[Desfazer]`, 5 s.
 - `StatusBadge`: implementa a tabela de estados.
@@ -134,7 +138,7 @@ Marcadores do calendário mensal: `●` compromisso do casal (`--couple`), `▲`
 - **Ações de cartão:** largura toda, colunas iguais. A mais usada pode ocupar a linha inteira.
 - **`ChoiceChips`:** 3 opções curtas viram blocos lado a lado (ícone em cima); `tiles` + `cols` para 4 ou mais.
 - **Selo de estado** nunca estica: tem o tamanho do texto.
-- **Telas longas** (Nós, Ajustes > Aparelho) têm índice no topo com ícone e uma palavra.
+- **Telas longas** mostram um assunto por vez (`SectionTabs`); em Ajustes > Aparelho os assuntos são blocos que abrem um de cada vez.
 - **Ordem no celular:** o que fazer, contexto, histórico. No Hoje: Agora, urgente, foco, ritual, próximas horas,
   para hoje, sugestão.
 
@@ -151,7 +155,7 @@ Marcadores do calendário mensal: `●` compromisso do casal (`--couple`), `▲`
   `ScreenSkeleton` (forma da tela); a abertura do app usa o mesmo esqueleto. Pré-carregamento ocioso mantém o
   app offline.
 - **Hoje em três camadas:** urgente (sempre no topo; no modo sobrecarga, primeiro em "Pode esperar"), a próxima
-  ação (Foco do dia, Próximas horas) e "Para hoje" com até 3 cartões e "Mais para hoje (N)".
+  ação (Foco do dia, Próximas horas) e "Para hoje" com 1 cartão e "Mais para hoje (N)".
 - **Agenda única:** marcas do dia com ícone + texto e borda tracejada (previsão): coração (data especial), gota
   (menstruação), traço (semana de mais cuidado). O ciclo do par segue a privacidade da dona.
 - **Dados:** "Para onde foi" usa barras horizontais ranqueadas de uma série, na cor de quem gastou (casal ou

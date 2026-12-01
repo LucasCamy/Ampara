@@ -82,7 +82,7 @@ export function CaptureBox() {
     afterCapture(captureId, thought, provider, {
       onPlace: (place) => { if (mounted.current) setSaved(`Guardado. Parece ser de ${place}.`) },
       restoreText: () => setText((cur) => cur || thought),
-      view: () => document.querySelector<HTMLButtonElement>('[data-testid="ideas-view-esboco"]')?.click(),
+      view: () => ui.setSection('ideias', 'ideias'),
     })
     return true
   }
@@ -135,7 +135,7 @@ export function CaptureBox() {
     afterCapture(captureId, text, provider, {
       onPlace: (place) => { if (mounted.current) setSaved(`Guardado. Parece ser de ${place}.`) },
       restoreText: () => setText((cur) => cur || text),
-      view: () => document.querySelector<HTMLButtonElement>('[data-testid="ideas-view-esboco"]')?.click(),
+      view: () => ui.setSection('ideias', 'ideias'),
     })
   }
 
@@ -164,7 +164,7 @@ export function CaptureBox() {
       />
       {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : (
         <p id={`${id}-hint`} className="text-[13px] text-muted">
-          {provider ? 'Fica guardado na hora. Pode soltar o próximo: a IA organiza por trás, e você pode desfazer. Nada vira tarefa sozinho.' : 'Fica guardado na hora, só para você. Nada vira tarefa sozinho.'}
+          {provider ? 'Fica guardado na hora e a IA organiza por trás. Dá para desfazer.' : 'Fica guardado na hora, só para você.'}
         </p>
       )}
       {offer ? <ScheduleOfferCard offer={offer.data} onConfirm={confirmOffer} onKeep={keepOffer} /> : null}

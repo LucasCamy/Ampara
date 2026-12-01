@@ -93,32 +93,45 @@ export function AgendaScreen() {
           : 'Sem data definida'
 
   return (
-    <div>
+    // dia e caixa: uma coluna central; semana e mês usam a largura toda
+    <div className={cx((view === 'DAY' || view === 'INBOX') && 'lg:mx-auto lg:max-w-[680px]')}>
+      {/* título e "de quem" na mesma linha: sobra uma fileira de botões a menos antes do conteúdo */}
       <div className="mb-4 flex items-center justify-between gap-3">
         <Title anchor="Agenda" />
-        <Button variant="primary" size="compact" icon={CalendarPlus} className="shrink-0" onClick={() => ui.openSheet('event', { date: view === 'INBOX' ? today : cursor })} data-testid="agenda-new-event">
-          Compromisso
-        </Button>
+        {!isSolo ? (
+          <label className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-muted">
+            <span>De quem</span>
+            <select
+              value={scope}
+              onChange={(e) => setScope(e.target.value as ScopeFilter)}
+              aria-label="Filtrar por pessoa"
+              data-testid="agenda-scope"
+              className="min-h-12 min-w-0 rounded-[14px] border border-line-strong bg-surface px-3 text-[16px] text-ink"
+            >
+              <option value="ALL">Todos</option>
+              <option value="MINE">Meu</option>
+              <option value="PARTNER">{possessive(partner)}</option>
+              <option value="US">Nós</option>
+            </select>
+          </label>
+        ) : null}
       </div>
-      {/* 1) como ver  2) qual período  3) de quem. No computador: visão e pessoa lado a lado, período embaixo */}
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="order-1 w-full lg:w-auto">
-          <Segmented<View>
-            label="Visão da agenda"
-            value={view}
-            onChange={setView}
-            size="sm"
-            stretch
-            options={[
-              { value: 'DAY', label: 'Dia', testId: 'agenda-DAY' },
-              { value: 'WEEK', label: 'Semana', testId: 'agenda-WEEK' },
-              { value: 'MONTH', label: 'Mês', testId: 'agenda-MONTH' },
-              { value: 'INBOX', label: 'Caixa de Entrada', shortLabel: 'Entrada', testId: 'agenda-INBOX', ariaLabel: 'Caixa de Entrada' },
-            ]}
-          />
-        </div>
+      <div className="mb-5 flex flex-col gap-3">
+        <Segmented<View>
+          label="Visão da agenda"
+          value={view}
+          onChange={setView}
+          size="sm"
+          stretch
+          options={[
+            { value: 'DAY', label: 'Dia', testId: 'agenda-DAY' },
+            { value: 'WEEK', label: 'Semana', testId: 'agenda-WEEK' },
+            { value: 'MONTH', label: 'Mês', testId: 'agenda-MONTH' },
+            { value: 'INBOX', label: 'Caixa de Entrada', shortLabel: 'Entrada', testId: 'agenda-INBOX', ariaLabel: 'Caixa de Entrada' },
+          ]}
+        />
         {view !== 'INBOX' ? (
-          <div className="order-2 flex w-full flex-wrap items-center gap-2 lg:order-3">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <PeriodNav
               onPrev={() => move(-1)}
               onNext={() => move(1)}
@@ -142,29 +155,19 @@ export function AgendaScreen() {
             ) : null}
           </div>
         ) : null}
-        {!isSolo ? (
-          <div className="order-3 w-full lg:order-2 lg:w-auto">
-            <Segmented<ScopeFilter>
-              label="Filtrar por pessoa"
-              value={scope}
-              onChange={setScope}
-              size="sm"
-              stretch
-              options={[
-                { value: 'ALL', label: 'Todos' },
-                { value: 'MINE', label: 'Meu' },
-                { value: 'PARTNER', label: possessive(partner) },
-                { value: 'US', label: 'Nós' },
-              ]}
-            />
-          </div>
-        ) : null}
       </div>
 
       {view === 'DAY' ? <DayView day={cursor} today={today} {...data} /> : null}
       {view === 'WEEK' ? <WeekView day={cursor} today={today} {...data} /> : null}
       {view === 'MONTH' ? <MonthView day={cursor} today={today} onPick={setCursor} {...data} /> : null}
       {view === 'INBOX' ? <InboxView tasks={inboxTasks(data.tasks)} /> : null}
+
+      {/* marcar vem depois de ver o que já existe */}
+      {view !== 'INBOX' ? (
+        <Button block variant="secondary" icon={CalendarPlus} className="mt-5 lg:w-auto" onClick={() => ui.openSheet('event', { date: cursor })} data-testid="agenda-new-event">
+          Marcar compromisso
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -218,54 +221,87 @@ function EventRow({ e }: { e: CalendarEvent }) {
   )
 }
 
+/** O dia em uma lista só: primeiro o que tem hora, em ordem; depois o que pode ser feito a qualquer momento */
 function DayView({ day, today, tasks, events, bills, meds, marks }: ViewData & { day: DateKey; today: DateKey }) {
   const dayMarks = marks.filter((m) => m.date === day)
   const dayTasks = tasksForDay(tasks, day)
   const untimed = dayTasks.filter((t) => !t.dueTime)
-  const dayEvents = events.filter((e) => e.date === day)
   const dayBills = bills.filter((b) => b.competenceDate === day)
-  const doses = meds.filter((m) => isScheduledOn(m, day)).flatMap((m) => m.times.map((t) => ({ m, t })))
-  const hours = Array.from({ length: 17 }, (_, i) => i + 7)
-  const hh = (t: string) => Number(t.slice(0, 2))
-  const busy = (h: number) => dayEvents.some((e) => hh(e.start) === h) || doses.some((d) => hh(d.t) === h) || dayTasks.some((t) => t.dueTime && hh(t.dueTime) === h)
-  const slots: { from: number; to: number; free: boolean }[] = []
-  for (const h of hours) {
-    const free = !busy(h)
-    const last = slots[slots.length - 1]
-    if (free && last?.free) last.to = h
-    else slots.push({ from: h, to: h, free })
-  }
-  const clock = (h: number) => `${String(h).padStart(2, '0')}:00`
+  const timed = [
+    ...events.filter((e) => e.date === day).map((e) => ({ key: e.id, time: e.start, node: <EventRow e={e} /> })),
+    ...meds
+      .filter((m) => isScheduledOn(m, day))
+      .flatMap((m) =>
+        m.times.map((t) => ({
+          key: `${m.id}${t}`,
+          time: t,
+          node: (
+            <p className="ledger-dashed rounded-[14px] bg-surface px-3 py-2.5 text-[15px] break-words text-ink">
+              {m.name} <span className="text-muted">({m.kind === 'ROUTINE' ? 'rotina' : 'remédio'})</span>
+            </p>
+          ),
+        })),
+      ),
+    ...dayTasks
+      .filter((t) => t.dueTime)
+      .map((t) => ({
+        key: t.id,
+        time: t.dueTime!,
+        node: (
+          <ul>
+            <TaskRow task={t} actions={['postpone', 'send', 'help']} hideTime />
+          </ul>
+        ),
+      })),
+  ].sort((a, b) => a.time.localeCompare(b.time))
+  const empty = !timed.length && !untimed.length && !dayBills.length
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
-      <section aria-labelledby="sem-horario" className="min-w-0">
-        {dayMarks.length ? (
-          <div className="mb-3 flex flex-col gap-2" aria-label="Neste dia">
-            {dayMarks.map((m) => (
-              <MarkRow key={`${m.kind}${m.owner}`} m={m} />
+    <div className="flex flex-col gap-6">
+      {dayMarks.length ? (
+        <div className="flex flex-col gap-2" aria-label="Neste dia">
+          {dayMarks.map((m) => (
+            <MarkRow key={`${m.kind}${m.owner}`} m={m} />
+          ))}
+        </div>
+      ) : null}
+
+      {empty ? (
+        <EmptyState
+          icon={Sun}
+          title="Dia leve."
+          text={day === today ? 'Nada marcado para hoje. Respira.' : 'Nada marcado para este dia ainda.'}
+          action={
+            <Button variant="quiet" icon={ListPlus} onClick={() => ui.openSheet('task')}>
+              Adicionar tarefa
+            </Button>
+          }
+        />
+      ) : null}
+
+      {timed.length ? (
+        <section aria-labelledby="com-hora" className="min-w-0" data-testid="day-timed">
+          <SectionHeader id="com-hora" title="Com hora marcada" />
+          <ol className="flex flex-col gap-2">
+            {timed.map((i) => (
+              <li key={i.key} className="grid grid-cols-[3.25rem_minmax(0,1fr)] items-start gap-2">
+                <span className="font-data pt-3 text-[14px] font-semibold text-ink">{i.time}</span>
+                <div className="min-w-0">{i.node}</div>
+              </li>
             ))}
-          </div>
-        ) : null}
-        <SectionHeader id="sem-horario" title="Demandas do dia" rest="sem horário fixo" />
-        {untimed.length === 0 && dayBills.length === 0 ? (
-          <EmptyState
-            icon={Sun}
-            title="Dia leve."
-            text={day === today ? 'Nada solto para hoje. Respira.' : 'Nada marcado para este dia ainda.'}
-            action={
-              <Button variant="quiet" icon={ListPlus} onClick={() => ui.openSheet('task')}>
-                Adicionar tarefa
-              </Button>
-            }
-          />
-        ) : (
+          </ol>
+        </section>
+      ) : null}
+
+      {untimed.length || dayBills.length ? (
+        <section aria-labelledby="sem-horario" className="min-w-0">
+          <SectionHeader id="sem-horario" title="Quando der" rest="sem horário" />
           <ul className="flex flex-col gap-2">
             {untimed.map((t) => (
               <TaskRow key={t.id} task={t} actions={['postpone', 'send', 'help']} />
             ))}
             {dayBills.map((b) => (
-              <li key={b.id} className="ledger-dashed flex items-center justify-between gap-2 rounded-[16px] bg-surface p-3">
+              <li key={b.id} className="ledger-dashed flex flex-wrap items-center justify-between gap-2 rounded-[16px] bg-surface p-3">
                 <span className="text-[15px] font-semibold text-ink">Vence: {b.description}</span>
                 <StatusBadge kind="pending">
                   <span className="font-data whitespace-nowrap">{formatCents(b.amountCents)}</span> previsto
@@ -273,49 +309,8 @@ function DayView({ day, today, tasks, events, bills, meds, marks }: ViewData & {
               </li>
             ))}
           </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="linha-tempo" className="min-w-0">
-        <SectionHeader id="linha-tempo" title="Linha do tempo" rest="07:00 às 23:00" />
-        <ol className="rounded-[20px] border border-line bg-surface">
-          {slots.map(({ from: h, to, free }) => {
-            if (free) {
-              return (
-                <li key={h} className="flex items-center gap-3 border-b border-line px-3 py-1.5 last:border-b-0">
-                  <span className="font-data w-12 shrink-0 text-[13px] text-muted">{clock(h)}</span>
-                  <span className="min-w-0 text-[13px] text-muted">
-                    {to === 23 && to > h ? 'Livre até o fim do dia' : to > h ? <>Livre até <span className="font-data">{clock(to + 1)}</span></> : 'Livre'}
-                  </span>
-                </li>
-              )
-            }
-            const evs = dayEvents.filter((e) => hh(e.start) === h)
-            const ds = doses.filter((d) => hh(d.t) === h)
-            const ts = dayTasks.filter((t) => t.dueTime && hh(t.dueTime) === h)
-            return (
-              <li key={h} className="flex gap-3 border-b border-line px-3 py-2.5 last:border-b-0">
-                <span className="font-data w-12 shrink-0 pt-2 text-[13px] font-semibold text-ink">{clock(h)}</span>
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  {evs.map((e) => (
-                    <EventRow key={e.id} e={e} />
-                  ))}
-                  {ds.map(({ m, t }) => (
-                    <p key={`${m.id}${t}`} className="ledger-dashed rounded-[14px] px-3 py-2 text-[14px] text-ink">
-                      {t !== clock(h) ? <><span className="font-data text-muted">{t}</span> · </> : null}{m.name} <span className="text-muted">({m.kind === 'ROUTINE' ? 'rotina' : 'remédio'})</span>
-                    </p>
-                  ))}
-                  {ts.map((t) => (
-                    <p key={t.id} className="rounded-[14px] border border-line px-3 py-2 text-[14px] text-ink">
-                      {t.dueTime !== clock(h) ? <><span className="font-data text-muted">{t.dueTime}</span> · </> : null}{t.title}
-                    </p>
-                  ))}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      </section>
+        </section>
+      ) : null}
     </div>
   )
 }

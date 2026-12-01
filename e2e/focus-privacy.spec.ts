@@ -1,4 +1,4 @@
-import { at, expect, goSettings, goTab, noHorizontalOverflow, open, PASSWORDS, quick, skipTour, test } from './fixtures'
+import { at, expect, goSettings, goTab, noHorizontalOverflow, open, PASSWORDS, quick, skipTour, test, goSection } from './fixtures'
 import { FAKE_URL, FakeSupabase } from './fake-supabase'
 
 test('foco individual fica só com quem iniciou e convite de foco continua chegando ao par', async ({ browser, page, errors }) => {
@@ -53,6 +53,7 @@ test('foco individual fica só com quem iniciou e convite de foco continua chega
     await partner.getByTestId('cloud-entry-submit').click()
     await expect(partner.getByTestId('app')).toBeVisible({ timeout: 20_000 })
     await goTab(partner, 'nos')
+    await goSection(partner, 'juntos')
     await expect(partner.getByTestId('focus-card')).toHaveCount(0)
     const user = server.users.get('foco-b@ampara.local')!
     const token = [...server.access].find(([, session]) => session.userId === user.id)![0]
@@ -65,6 +66,7 @@ test('foco individual fica só com quem iniciou e convite de foco continua chega
 
     // Um convite explícito continua visível, com o fluxo de entrada do par preservado.
     await goTab(page, 'nos')
+    await goSection(page, 'juntos')
     await page.getByTestId('focus-card').getByTestId('focus-cancel').click()
     await page.getByTestId('focus-title').fill('Organizar a cozinha juntos')
     await page.getByTestId('focus-start').click()
@@ -72,6 +74,7 @@ test('foco individual fica só com quem iniciou e convite de foco continua chega
     await goSettings(partner, 'nuvem')
     await partner.getByTestId('cloud-sync').click()
     await goTab(partner, 'nos')
+    await goSection(partner, 'juntos')
     const shared = partner.getByTestId('focus-card')
     await expect(shared).toContainText('Organizar a cozinha juntos', { timeout: 15_000 })
     await shared.getByTestId('focus-join').click()

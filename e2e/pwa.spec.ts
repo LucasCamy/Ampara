@@ -1,4 +1,4 @@
-import { expect, goTab, open, PASSWORDS, test, goSettings } from './fixtures'
+import { expect, goTab, open, PASSWORDS, test, goSettings, openMenu } from './fixtures'
 
 const fireSwMessage = () => (u: string) =>
   navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'OPEN_URL', url: u } }))
@@ -48,7 +48,8 @@ test('notificação com o app aberto ou bloqueado abre a tela certa', async ({ p
   await expect(page).toHaveURL(/#\/hoje$/)
 
   // app bloqueado: o destino espera o login
-  await page.locator('[data-testid="lock"]:visible').first().click()
+  await openMenu(page)
+  await page.getByTestId('sheet-menu').getByTestId('lock').click()
   await expect(page.getByTestId('login-form')).toBeVisible({ timeout: 15_000 })
   await page.evaluate(fireSwMessage(), '/?quick=med')
   await page.getByTestId('login-password').fill(PASSWORDS.A)

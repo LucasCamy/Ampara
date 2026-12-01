@@ -73,7 +73,7 @@ export function TodayScreen() {
 
   const header = (
     <div className="mb-5 flex flex-col gap-2">
-      <Title size="xl" anchor={`${greeting(now)}, ${firstName(me.displayName)}.`} rest={overload ? 'Só uma coisa por vez.' : 'Uma coisa de cada vez.'} />
+      <Title anchor={`${greeting(now)}, ${firstName(me.displayName)}.`} rest={overload ? 'Só uma coisa por vez.' : undefined} />
       {/* atalhos do dia lado a lado, mesma altura */}
       <div className="flex flex-wrap gap-2">
         <DayListenButton state={state} viewer={viewer} now={now} />
@@ -234,7 +234,7 @@ export function TodayScreen() {
           <EmptyState
             icon={Sparkles}
             title="Nada urgente para agora."
-            text="Aproveite o respiro. Se lembrar de algo, capture em 1 toque."
+            text="Aproveite o respiro. Se lembrar de algo, toque em Anotar."
             action={
               <Button variant="quiet" icon={ListPlus} onClick={() => ui.openSheet('task')}>
                 Planejar algo para hoje
@@ -411,7 +411,6 @@ function HelpInCard({ req, partnerName }: { req: HelpRequest; partnerName: strin
       <p className="mt-1 text-[14px] text-muted">
         {HELP_TYPE[req.helpType]} · <span className="font-semibold text-ink">{URGENCY[req.urgency]}</span>
       </p>
-      <ComfortList owner={req.requesterId} title={`O que costuma acalmar ${partnerName.split(' ')[0]}`} />
       <div className="mt-3 flex flex-wrap gap-2">
         <Button variant="primary" size="compact" icon={HandHeart} onClick={() => respondHelp(req.id, 'TAKE_OVER')} className="grow basis-[130px]" data-testid="help-take-over" aria-label="Deixa comigo (assumir)">
           Deixa comigo
@@ -420,6 +419,8 @@ function HelpInCard({ req, partnerName }: { req: HelpRequest; partnerName: strin
           Fazer juntos
         </Button>
       </div>
+      {/* as ações vêm primeiro; a lista do que acalma abre quando quiser ler */}
+      <ComfortList collapsed owner={req.requesterId} title={`O que costuma acalmar ${partnerName.split(' ')[0]}`} />
     </section>
   )
 }
@@ -479,8 +480,11 @@ function Timeline({ doses, events, now }: { doses: DoseItem[]; events: ReturnTyp
   )
 }
 
+/** Quantos cartões de "Para hoje" ficam à vista antes de recolher */
+const FEED_VISIBLE = 1
+
 /**
- * "Para hoje": mostra até 3 cartões e recolhe o resto em "Mais para hoje (N)". Conta o que os filhos
+ * "Para hoje": mostra só o primeiro cartão e recolhe o resto em "Mais para hoje (N)". Conta o que os filhos
  * renderizaram de fato (cada cartão decide se aparece), sem duplicar as regras de cada um aqui.
  */
 function TodayFeed({ children }: { children: ReactNode }) {
@@ -496,11 +500,11 @@ function TodayFeed({ children }: { children: ReactNode }) {
     mo.observe(el, { childList: true })
     return () => mo.disconnect()
   }, [])
-  const hidden = Math.max(0, count - 3)
+  const hidden = Math.max(0, count - FEED_VISIBLE)
   return (
     <section aria-labelledby="para-hoje-title" className={count ? undefined : 'hidden'} data-testid="today-feed-section">
       <SectionHeader id="para-hoje-title" title="Para hoje" rest="· sem pressa" />
-      <div ref={ref} id="para-hoje-lista" className={cx('flex flex-col gap-4', !open && '[&>*:nth-child(n+4)]:hidden')} data-testid="today-feed">
+      <div ref={ref} id="para-hoje-lista" className={cx('flex flex-col gap-4', !open && '[&>*:nth-child(n+2)]:hidden')} data-testid="today-feed">
         {children}
       </div>
       {hidden > 0 ? (

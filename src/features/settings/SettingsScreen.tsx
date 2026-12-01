@@ -19,7 +19,7 @@ import {
   Smartphone,
   type LucideIcon,
 } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Button, ChoiceChips, cx, SectionHeader, Segmented, StatusBadge, Switch, Title } from '../../components/ui'
 import type { PartnerId } from '../../domain/types'
 import { useAuth } from '../../auth/session'
@@ -130,7 +130,7 @@ function CoupleGroup() {
             <StatusBadge kind="ok">Vocês dois já têm senha própria</StatusBadge>
           )}
           <p className="mt-2 text-[13px] text-muted">
-            Sincronização: {adapterName()}. Para ver a visão de {firstName(partner.displayName)} neste aparelho, toque no nome no topo: o app pede a senha.
+            Sincronização: {adapterName()}. Para ver a visão de {firstName(partner.displayName)} neste aparelho, abra o menu com o seu nome no topo e escolha a pessoa: o app pede a senha.
           </p>
           <div className="mt-4">
             <NameField key={`${viewer}-${profiles[viewer].displayName}`} id={viewer} value={profiles[viewer].displayName} label="Seu nome" />
@@ -190,38 +190,18 @@ function DeviceGroup() {
   const { viewer, partner, profiles } = usePeople()
   const theme = useUi((s) => s.theme)
   const [confirmReset, setConfirmReset] = useState(false)
-  const jumps = [
-    { id: 'leitura', label: 'Leitura', icon: BookOpen },
-    { id: 'avisos', label: 'Avisos', icon: Bell },
-    { id: 'rituais', label: 'Rituais', icon: Sunrise },
-    { id: 'ia', label: 'IA', icon: Sparkles },
-    { id: 'seguranca', label: 'Senha', icon: Lock },
-    { id: 'backup', label: 'Backup', icon: Download },
-  ]
   return (
     <div>
-      {/* índice: a aba tem muitos blocos; escolher o assunto evita rolar procurando */}
-      <nav aria-label="Ir para" className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-6 lg:max-w-[760px]">
-        {jumps.map((j) => (
-          <button
-            key={j.id}
-            type="button"
-            onClick={() => document.getElementById(`ajuste-${j.id}`)?.scrollIntoView({ block: 'start' })}
-            className="press hoverable flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] border border-line bg-surface px-1 text-[13px] font-semibold text-ink"
-          >
-            <j.icon size={20} aria-hidden className="text-action" />
-            {j.label}
-          </button>
-        ))}
-      </nav>
-      {/* computador: o navegador equilibra as duas colunas, sem uma sobrar vazia */}
-      <div className="lg:columns-2 lg:gap-6 [&>*]:mb-6 [&>*]:break-inside-avoid [&>*]:scroll-mt-24">
-        <div id="ajuste-leitura"><ReadingSection /></div>
-        <div id="ajuste-avisos"><AlertsSection /></div>
-        <div id="ajuste-rituais"><RitualsSection /></div>
-        <div id="ajuste-ia"><AiSection /></div>
-        <div id="ajuste-seguranca"><SecuritySection partnerName={firstName(partner.displayName)} /></div>
-        <div id="ajuste-backup"><BackupSection /></div>
+      {/* a aba tem muitos blocos: a lista de assuntos cabe numa tela e abre só o que a pessoa tocar */}
+      <div className="flex flex-col gap-2 lg:max-w-[680px]">
+        <Fold id="leitura" label="Leitura" icon={BookOpen}><ReadingSection /></Fold>
+        <Fold id="avisos" label="Avisos e sons" icon={Bell}><AlertsSection /></Fold>
+        <Fold id="rituais" label="Rituais do dia" icon={Sunrise}><RitualsSection /></Fold>
+        <Fold id="ia" label="Inteligência artificial" icon={Sparkles}><AiSection /></Fold>
+        <Fold id="seguranca" label="Senha e segurança" icon={Lock}><SecuritySection partnerName={firstName(partner.displayName)} /></Fold>
+        <Fold id="backup" label="Backup" icon={Download}><BackupSection /></Fold>
+        <Fold id="sobre" label="Sobre e este aparelho" icon={Smartphone}>
+          <div className="flex flex-col gap-4">
         <AboutSection />
         <section className="module p-4 sm:p-5" aria-labelledby="aparelho">
           <SectionHeader id="aparelho" title="Este aparelho" />
@@ -260,8 +240,23 @@ function DeviceGroup() {
             )}
           </div> : null}
         </section>
+          </div>
+        </Fold>
       </div>
     </div>
+  )
+}
+
+function Fold({ id, label, icon: Icon, children }: { id: string; label: string; icon: LucideIcon; children: ReactNode }) {
+  return (
+    <details name="ajustes-aparelho" className="group" data-testid={`fold-${id}`}>
+      <summary className="press hoverable flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-[18px] border border-line bg-surface px-4 text-[16px] font-semibold text-ink">
+        <Icon size={20} aria-hidden className="shrink-0 text-action" />
+        <span className="min-w-0 flex-1">{label}</span>
+        <ChevronDown size={18} aria-hidden className="shrink-0 text-muted group-open:rotate-180" />
+      </summary>
+      <div className="pt-2 pb-3">{children}</div>
+    </details>
   )
 }
 

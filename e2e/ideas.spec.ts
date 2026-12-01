@@ -1,4 +1,4 @@
-import { at, expect, goSettings, goTab, noHorizontalOverflow, open, PASSWORDS, setViewer, shot, test } from './fixtures'
+import { at, expect, goSettings, goTab, noHorizontalOverflow, open, PASSWORDS, setViewer, shot, test, openCapture, ideasList, openIdeaFilters } from './fixtures'
 
 test('Gemini em Ajustes usa a chave da pessoa e organiza uma captura com o contrato', async ({ page }) => {
   const fakeKey = 'chave-gemini-ficticia-para-e2e'
@@ -90,7 +90,7 @@ test('ideias: soltar, organizar à mão, esboço, estado, filtros e mapa', async
   await expect(page.getByText('Caixa de entrada vazia.')).toBeVisible()
 
   // Esboço: Saúde > Corrida > Correr de manhã (solta)
-  await page.getByTestId('ideas-view-esboco').click()
+  await ideasList(page)
   const outline = page.getByTestId('ideas-outline')
   await expect(page.getByTestId('outline-area-A:saude')).toContainText('1 ideia')
   const row = outline.getByRole('button', { name: /Correr de manhã/ })
@@ -109,6 +109,7 @@ test('ideias: soltar, organizar à mão, esboço, estado, filtros e mapa', async
   await expect(card).toBeHidden()
   await expect(page.getByText('Ideia salva')).toBeVisible()
   await expect(outline.getByRole('button', { name: /Correr de manhã/ })).toHaveCount(0)
+  await openIdeaFilters(page)
   await page.getByTestId('ideas-show-guardadas').click()
   await expect(page.getByTestId('ideas-outline').getByRole('button', { name: /Correr de manhã/ })).toContainText('Guardada')
   await page.getByTestId('ideas-show-todas').click()
@@ -134,7 +135,7 @@ test('captura livre: o que não é gasto, compra ou tarefa vira ideia', async ({
   void errors
   await at(page, '10:00')
   await open(page)
-  await page.locator('[data-testid="quick-capture"]:visible').first().click()
+  await openCapture(page)
   const sheet = page.getByTestId('sheet-quickCapture')
   await sheet.getByTestId('quick-input').fill('será que vale a pena trocar de emprego')
   await expect(sheet.getByTestId('quick-idea-preview')).toContainText('Vai para Ideias')
@@ -201,7 +202,7 @@ test('com a IA do PC: soltar organiza sozinho, mostra onde ficou e Desfazer volt
   await expect(page.getByTestId('idea-organizing')).toContainText('1 organizando por trás')
   await expect(page.getByText('Organizei em Estudos › Idiomas.')).toBeVisible()
   await expect(page.getByTestId('idea-organizing')).not.toContainText('organizando por trás')
-  await page.getByTestId('ideas-view-esboco').click()
+  await ideasList(page)
   await expect(page.getByTestId('ideas-outline').getByRole('button', { name: /Aprender inglês/ })).toBeVisible()
   // Desfazer: a ideia some e o pensamento volta para a Caixa, pronto para organizar de novo
   await page.getByRole('button', { name: 'Desfazer' }).first().click()
@@ -246,7 +247,7 @@ test('IA fora do ar: o pensamento fica guardado e é organizado sozinho quando a
     window.dispatchEvent(new Event('online'))
   })
   await expect(page.getByText('Organizei 1 pensamento que estava esperando.')).toBeVisible()
-  await page.getByTestId('ideas-view-esboco').click()
+  await ideasList(page)
   await expect(page.getByTestId('ideas-outline').getByRole('button', { name: /Plantar suculentas/ })).toBeVisible()
 })
 
@@ -268,7 +269,7 @@ test('isso vai acontecer: a ideia vira tarefa com micro-passo, fica ligada e a t
   await org.getByTestId('organize-save').click()
   await expect(org).toBeHidden()
 
-  await page.getByTestId('ideas-view-esboco').click()
+  await ideasList(page)
   await page.getByTestId('ideas-outline').getByRole('button', { name: /Voltar a correr/ }).click()
   await page.getByTestId('idea-concretize').click()
   const sheet = page.getByTestId('sheet-concretize')
@@ -283,6 +284,7 @@ test('isso vai acontecer: a ideia vira tarefa com micro-passo, fica ligada e a t
   await expect(page.getByText('Virou tarefa: Correr 20 minutos')).toBeVisible()
 
   // a ideia continua, agora "Virou ação", com a tarefa ligada
+  await openIdeaFilters(page)
   await page.getByTestId('ideas-show-todas').click()
   const row = page.getByTestId('ideas-outline').getByRole('button', { name: /Voltar a correr/ })
   await expect(row).toContainText('Virou ação')
@@ -327,7 +329,7 @@ test('isso vai acontecer com a IA do PC: a sugestão preenche a gaveta e a pesso
   // tem dia e hora: a barra oferece marcar; aqui a pessoa prefere guardar como ideia primeiro
   await page.getByTestId('schedule-keep').click()
   await expect(page.getByText('Organizei em Saúde › Corrida.')).toBeVisible()
-  await page.getByTestId('ideas-view-esboco').click()
+  await ideasList(page)
   await page.getByTestId('ideas-outline').getByRole('button', { name: /Correr com o João/ }).click()
   await page.getByTestId('idea-concretize').click()
   const sheet = page.getByTestId('sheet-concretize')
@@ -368,6 +370,7 @@ test('perguntar às ideias: sem IA mostra as anotações; com a IA do PC respond
   await page.getByTestId('idea-capture-save').click()
   await expect(page.getByText('Organizei em Saúde › Corrida.')).toBeVisible()
 
+  await page.getByTestId('section-ideias').click()
   await page.getByTestId('ideas-ask').click()
   const sheet = page.getByTestId('sheet-askIdeas')
   await sheet.getByTestId('ask-input').fill('o que eu falei sobre corrida?')
@@ -390,6 +393,7 @@ test('perguntar às ideias sem IA: só a busca, sem resposta inventada', async (
   await goTab(page, 'ideias')
   await page.getByTestId('idea-capture-input').fill('tenho medo de não pagar o cartão')
   await page.getByTestId('idea-capture-save').click()
+  await page.getByTestId('section-ideias').click()
   await page.getByTestId('ideas-ask').click()
   const sheet = page.getByTestId('sheet-askIdeas')
   await expect(sheet).toContainText('Sem IA neste aparelho')

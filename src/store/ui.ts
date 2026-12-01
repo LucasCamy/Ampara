@@ -2,7 +2,7 @@ import type { PartnerId } from '../domain/types'
 import { createStore, useStore } from './createStore'
 
 export type Tab = 'hoje' | 'agenda' | 'nos' | 'rotinas' | 'financas' | 'ideias' | 'ajustes'
-export type SheetKind = 'task' | 'expense' | 'med' | 'sos' | 'unstuck' | 'templates' | 'newMed' | 'routine' | 'event' | 'period' | 'cycleSetup' | 'specialDate' | 'gift' | 'goal' | 'pay' | 'tx' | 'rule' | 'tour' | 'quickCapture' | 'idea' | 'organizeIdea' | 'concretize' | 'askIdeas' | 'conversation'
+export type SheetKind = 'task' | 'expense' | 'med' | 'sos' | 'unstuck' | 'templates' | 'newMed' | 'routine' | 'event' | 'period' | 'cycleSetup' | 'specialDate' | 'gift' | 'goal' | 'pay' | 'tx' | 'rule' | 'tour' | 'quickCapture' | 'idea' | 'organizeIdea' | 'concretize' | 'askIdeas' | 'conversation' | 'add' | 'menu'
 export type Theme = 'light' | 'dark'
 export type ReadingFont = 'jakarta' | 'lexend' | 'atkinson'
 export type ReadingComfort = 'default' | 'wide'
@@ -34,6 +34,8 @@ export interface UiState {
   agendaView?: AgendaView
   unstuckStep?: 1 | 2 | 3
   settingsGroup?: SettingsGroup
+  /** Assunto aberto em cada tela dividida em assuntos (Nós, Cuidados, Finanças): um por vez */
+  sections?: Partial<Record<Tab, string>>
   toasts: Toast[]
 }
 
@@ -144,6 +146,9 @@ export const ui = {
   },
   setAgendaView(agendaView: AgendaView) {
     uiStore.set((s) => ({ ...s, agendaView }))
+  },
+  setSection(tab: Tab, section: string) {
+    uiStore.set((s) => ({ ...s, sections: { ...s.sections, [tab]: section } }))
   },
   openInbox() {
     ui.setAgendaView('INBOX')

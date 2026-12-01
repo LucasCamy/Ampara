@@ -1,4 +1,4 @@
-import { at, expect, open, PASSWORDS, setViewer, shot, skipTour, test, goSettings } from './fixtures'
+import { at, expect, open, PASSWORDS, setViewer, shot, skipTour, test, goSettings, openMenu } from './fixtures'
 
 // Fluxos de acesso: roda em um celular e um desktop (os demais tamanhos já passam pelo login nos outros testes)
 // eslint-disable-next-line no-empty-pattern -- o Playwright exige desestruturar as fixtures
@@ -63,7 +63,8 @@ test.describe('Autenticação e segurança', () => {
     void errors
     await at(page, '10:00')
     await open(page)
-    await page.locator('[data-testid="viewer-B"]:visible').click()
+    await openMenu(page)
+  await page.locator('[data-testid="viewer-B"]:visible').click()
     await expect(page.getByTestId('activate-form')).toBeVisible()
     await page.getByTestId('activate-code').fill('AAAAA-BBBBB')
     await page.getByTestId('activate-password').fill(PASSWORDS.B)

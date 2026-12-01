@@ -1,4 +1,4 @@
-import { expect, goTab, noHorizontalOverflow, open, shot, test, skipTour, goSettings } from './fixtures'
+import { expect, goTab, noHorizontalOverflow, open, shot, test, skipTour, goSettings, goSection, quick, expectViewer, openMenu } from './fixtures'
 import { FakeSupabase } from './fake-supabase'
 
 // Dois aparelhos (dois contextos isolados) falando com o mesmo Supabase simulado
@@ -17,7 +17,7 @@ test('nuvem: cada um no seu celular, com sync e privacidade aplicada pelo servid
 
   // ---- Aparelho do Lucas: cria o espaço local, um presente secreto e conecta a nuvem
   await open(page)
-  await page.locator('[data-testid="dock-expense"]:visible, [data-testid="side-quick-expense"]:visible').first().click()
+  await quick(page, 'expense')
   const sheet = page.getByTestId('sheet-expense')
   await sheet.getByTestId('expense-amount').pressSequentially('25000')
   await sheet.getByTestId('expense-description').fill('Colar de presente')
@@ -59,16 +59,18 @@ test('nuvem: cada um no seu celular, com sync e privacidade aplicada pelo servid
   await shot(b, '21-entrar-pela-nuvem', info.project.name)
   await b.getByTestId('cloud-entry-submit').click()
   await expect(b.getByTestId('app')).toBeVisible({ timeout: 20_000 })
-  await expect(b.locator('[data-testid="viewer-B"]:visible')).toHaveAttribute('aria-checked', 'true')
+  await expectViewer(b, 'B')
 
   // dados do casal desceram; presente do Lucas não; aba pessoal dele em leitura
   await goTab(b, 'financas')
+  await goSection(b, 'gastos')
   await expect(b.getByTestId('couple-list')).toContainText('Supermercado')
   await b.getByTestId('fin-PARTNER').click()
   await expect(b.getByTestId('personal-list')).toContainText('Café com o time')
   await expect(b.getByText('Colar de presente')).toHaveCount(0)
 
   // neste aparelho o Lucas não entra: ele usa o próprio
+  await openMenu(b)
   await b.locator('[data-testid="viewer-A"]:visible').click()
   await expect(b.getByTestId('login-absent')).toBeVisible()
   await b.getByTestId('login-person-B').click()
@@ -77,7 +79,7 @@ test('nuvem: cada um no seu celular, com sync e privacidade aplicada pelo servid
   await expect(b.getByTestId('app')).toBeVisible({ timeout: 15_000 })
 
   // ---- Lucas lança um gasto do casal; ela recebe ao sincronizar
-  await page.locator('[data-testid="dock-expense"]:visible, [data-testid="side-quick-expense"]:visible').first().click()
+  await quick(page, 'expense')
   await sheet.getByTestId('expense-amount').pressSequentially('8000')
   await sheet.getByTestId('expense-description').fill('Pizza de sexta')
   await sheet.getByTestId('expense-save').click()

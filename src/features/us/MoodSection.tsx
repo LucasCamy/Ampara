@@ -1,5 +1,5 @@
 import { firstName } from '../../domain/format'
-import { BatteryLow, CloudLightning, DoorOpen, HeartHandshake, Lightbulb, Plus, Smile, X, type LucideIcon } from 'lucide-react'
+import { ChevronDown, BatteryLow, CloudLightning, DoorOpen, HeartHandshake, Lightbulb, Plus, Smile, X, type LucideIcon } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Button, cx, FieldError, SectionHeader } from '../../components/ui'
 import { toDateKey } from '../../domain/dates'
@@ -50,21 +50,36 @@ export function MoodPicker({ value }: { value: Mood | undefined }) {
 }
 
 /** Lista "o que me acalma" de alguém, só leitura (para o par) */
-export function ComfortList({ owner, title }: { owner: PartnerId; title: string }) {
+/** collapsed: só o título, que abre a lista (cartões em que as ações vêm primeiro) */
+export function ComfortList({ owner, title, collapsed }: { owner: PartnerId; title: string; collapsed?: boolean }) {
   const all = useData((s) => s.comfortItems)
   const items = useMemo(() => comfortOf(Object.values(all), owner), [all, owner])
   if (!items.length) return null
+  const list = (
+    <ul className="mt-1 flex flex-col gap-0.5 text-[14px] text-ink">
+      {items.map((c) => (
+        <li key={c.id} className="flex gap-2">
+          <span aria-hidden className="text-couple">·</span>
+          <span className="min-w-0 break-words">{c.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+  if (collapsed) {
+    return (
+      <details className="group mt-2 rounded-[16px] bg-subtle px-3" data-testid="comfort-list">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-bold text-ink">
+          <span className="min-w-0">{title}</span>
+          <ChevronDown size={16} aria-hidden className="shrink-0 text-muted group-open:rotate-180" />
+        </summary>
+        <div className="pb-3">{list}</div>
+      </details>
+    )
+  }
   return (
     <div className="mt-3 rounded-[16px] bg-subtle p-3" data-testid="comfort-list">
       <p className="text-[13px] font-bold text-ink">{title}</p>
-      <ul className="mt-1 flex flex-col gap-0.5 text-[14px] text-ink">
-        {items.map((c) => (
-          <li key={c.id} className="flex gap-2">
-            <span aria-hidden className="text-couple">·</span>
-            <span className="min-w-0 break-words">{c.text}</span>
-          </li>
-        ))}
-      </ul>
+      {list}
     </div>
   )
 }

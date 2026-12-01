@@ -33,7 +33,7 @@ interface Step {
 
 const STEPS: Step[] = [
   { icon: Sun, title: 'Hoje: uma coisa de cada vez', text: () => 'A próxima ação vem primeiro. O que é urgente fica no topo; o resto espera em "Para hoje", sem parede de avisos.' },
-  { icon: ListPlus, title: 'Capturar em 1 toque', text: () => 'Lembrou de algo? Tarefa, gasto, remédio ou pedir ajuda ficam sempre à mão, na barra de baixo (no computador, na lateral).' },
+  { icon: ListPlus, title: 'Anotar sem se perder', text: () => 'Lembrou de algo? Toque em Anotar para tarefa, gasto ou remédio. Ajuda fica sempre à vista, no topo (no computador, os dois ficam na lateral).' },
   { icon: HeartPulse, title: 'Cuidados', text: (p) => `Remédios com confirmação em 2 passos, rotinas da casa, rede de apoio e o ciclo. Se um remédio atrasar, ${p} pode receber um aviso gentil, só se você ligar.` },
   { icon: Users, title: 'Nós', text: (p) => `Lista de compras que aparece na hora para ${p}, datas especiais, o que acalma cada um e "fazer junto" para tarefas chatas.` },
   { icon: Lock, title: 'Você decide o que é seu', text: (p) => `Seus gastos pessoais e o seu ciclo: você escolhe se ${p} vê. Ideias de presente nunca aparecem para ${p}. Tudo fica cifrado no aparelho.` },

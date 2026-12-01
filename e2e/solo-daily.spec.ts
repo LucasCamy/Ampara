@@ -1,4 +1,4 @@
-import { at, expect, goSettings, goTab, noHorizontalOverflow, PASSWORDS, quick, skipTour, test, type Page } from './fixtures'
+import { at, expect, goSettings, goTab, noHorizontalOverflow, PASSWORDS, quick, skipTour, test, type Page, goSection, openStock } from './fixtures'
 
 export async function createSolo(page: Page) {
   await at(page, '10:00')
@@ -17,7 +17,7 @@ test('Solo diário: navegação, entrada, micro-passos e finanças pessoais sem 
   await createSolo(page)
   await expect(page.locator('[data-testid="viewer-A"]:visible, [data-testid="viewer-B"]:visible')).toHaveCount(0)
   await expect(page.locator('[data-testid="nav-nos"]:visible, [data-testid="side-nos"]:visible')).toHaveText('Espaço')
-  await expect(page.locator('[data-testid="dock-sos"]:visible, [data-testid="side-quick-sos"]:visible')).toHaveText('Travei')
+  await expect(page.locator('[data-testid="dock-sos"]:visible')).toHaveText('Travei')
   await quick(page, 'task')
   const task = page.getByTestId('sheet-task')
   await expect(task.getByText('Para quem', { exact: true })).toHaveCount(0)
@@ -30,7 +30,7 @@ test('Solo diário: navegação, entrada, micro-passos e finanças pessoais sem 
   await page.getByTestId('today-inbox').click()
   await expect(page.getByTestId('agenda-INBOX')).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByText('Organizar documentos sem pressa', { exact: true })).toBeVisible()
-  await expect(page.getByRole('radiogroup', { name: 'Filtrar por pessoa' })).toHaveCount(0)
+  await expect(page.getByTestId('agenda-scope')).toHaveCount(0)
   await goTab(page, 'financas')
   await expect(page.getByTestId('solo-finance')).toBeVisible()
   await expect(page.getByTestId('fin-US')).toHaveCount(0)
@@ -40,6 +40,7 @@ test('Solo diário: navegação, entrada, micro-passos e finanças pessoais sem 
   await expect(page.getByTestId('budget-progress')).toHaveAttribute('aria-valuetext', /1.200,00/)
   await noHorizontalOverflow(page)
   await goTab(page, 'rotinas')
+  await goSection(page, 'rotinas')
   await expect(page.getByRole('heading', { name: /^Minhas rotinas/ })).toBeVisible()
   await expect(page.getByTestId('cycle-section')).toHaveCount(0)
 })
@@ -82,6 +83,7 @@ test('estoque, compra e gasto ficam ligados com reposição e limpeza reversíve
   await item.getByRole('checkbox').click()
   await page.getByTestId('toast').filter({ hasText: 'Comprado: Cuidado de teste' }).getByRole('button', { name: 'Repor estoque', exact: true }).click()
   await goTab(page, 'rotinas')
+  await openStock(page)
   await expect(page.locator('[data-testid="med-settings"][data-med="Cuidado de teste"]')).toContainText('33')
   await goTab(page, 'nos')
   await page.getByTestId('shop-expense').click()

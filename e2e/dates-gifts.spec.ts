@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test, goSection } from './fixtures'
 
 /** Exemplo do seed (relógio 2026-11-05): namoro faz 3 anos em 10/11; ideia de presente só do Lucas */
 test('datas especiais e presentes: lembrete, compra escondida e surpresa preservada', async ({ page, errors }, info) => {
@@ -14,6 +14,7 @@ test('datas especiais e presentes: lembrete, compra escondida e surpresa preserv
   await noHorizontalOverflow(page)
 
   await goTab(page, 'nos')
+  await goSection(page, 'datas')
   await expect(page.getByTestId('special-row').first()).toHaveAttribute('data-soon', 'true')
   const gift = page.getByTestId('gift-row').filter({ hasText: 'Colar com pingente de lua' })
   await expect(gift).toContainText('Para: Aniversário de namoro')
@@ -58,6 +59,7 @@ test('datas especiais e presentes: lembrete, compra escondida e surpresa preserv
   await goTab(page, 'hoje')
   await expect(page.getByTestId('special-today').first()).toContainText('Ainda sem ideia de presente?')
   await goTab(page, 'nos')
+  await goSection(page, 'datas')
   await expect(page.getByTestId('special-row')).toHaveCount(3)
   await expect(page.getByTestId('gift-row')).toHaveCount(0)
   await expect(page.getByText('Colar com pingente de lua')).toHaveCount(0)

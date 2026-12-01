@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, shot, test, goSection, openStock } from './fixtures'
 
 /** Cadastros novos: remédio, rotina da casa e compromisso (validação inline, salvar no rodapé, Desfazer) */
 test('Cadastrar remédio, rotina e compromisso pelas gavetas', async ({ page, errors }, info) => {
@@ -26,6 +26,7 @@ test('Cadastrar remédio, rotina e compromisso pelas gavetas', async ({ page, er
   await expect(page.locator('[data-testid="dose-card"][data-med="Ritalina 10mg"]')).toContainText('09:15')
 
   // ---- Rotina em dias escolhidos, com responsável e estoque
+  await goSection(page, 'rotinas')
   await page.getByTestId('add-routine').click()
   const routine = page.getByTestId('sheet-routine')
   await routine.getByTestId('routine-title').fill('Regar as plantas')
@@ -75,6 +76,7 @@ test('Editar e excluir remédio, rotina e compromisso (com Desfazer)', async ({ 
   // ---- Remédio do exemplo: segunda dose às 20:00 e dose nova
   await goTab(page, 'rotinas')
   const settings = page.locator('[data-testid="med-settings"][data-med="Vitamina D 2000UI"]')
+  await openStock(page)
   await settings.getByTestId('med-edit').click()
   const med = page.getByTestId('sheet-newMed')
   await expect(med).toContainText('Editar remédio')
@@ -102,6 +104,7 @@ test('Editar e excluir remédio, rotina e compromisso (com Desfazer)', async ({ 
   await expect(settings).toContainText('2 gotas')
 
   // ---- Rotina com dias escolhidos abre já em "Escolher dias"
+  await goSection(page, 'rotinas')
   const lixo = page.getByTestId('routine-card').filter({ hasText: 'Tirar o lixo' })
   await lixo.getByTestId('routine-edit').click()
   const routine = page.getByTestId('sheet-routine')

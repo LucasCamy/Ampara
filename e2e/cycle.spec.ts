@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test, skipTour, goSettings } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test, skipTour, goSettings, openMenu, closeMenu, goSection } from './fixtures'
 import { FakeSupabase } from './fake-supabase'
 
 /**
@@ -16,6 +16,7 @@ test('ciclo: aviso gentil para o par, sugestão de bateria, registro e privacida
   const warn = page.getByTestId('partner-cycle-warn')
   await expect(warn).toContainText('Namorada está na semana de mais cuidado')
   await goTab(page, 'rotinas')
+  await goSection(page, 'ciclo')
   const partnerCard = page.getByTestId('partner-cycle')
   await expect(partnerCard).toContainText('Semana de mais cuidado até')
   await expect(partnerCard).not.toContainText('Dia ')
@@ -32,9 +33,12 @@ test('ciclo: aviso gentil para o par, sugestão de bateria, registro e privacida
   await shot(page, '30-ciclo-sugestao', info.project.name)
   await page.getByTestId('cycle-suggest-accept').click()
   await expect(suggest).toHaveCount(0)
-  await expect(page.locator('[data-testid="energy-MEDIUM"]').first()).toHaveAttribute('aria-checked', 'true')
+  await openMenu(page)
+  await expect(page.getByTestId('energy-MEDIUM')).toHaveAttribute('aria-checked', 'true')
+  await closeMenu(page)
 
   await goTab(page, 'rotinas')
+  await goSection(page, 'ciclo')
   const card = page.getByTestId('cycle-card')
   await expect(card).toHaveAttribute('data-phase', 'PREMENSTRUAL')
   await expect(card).toContainText('Dia 23 do ciclo')
@@ -68,6 +72,7 @@ test('ciclo: aviso gentil para o par, sugestão de bateria, registro e privacida
   await setViewer(page, 'A')
   await expect(page.getByTestId('partner-cycle-warn')).toHaveCount(0)
   await goTab(page, 'rotinas')
+  await goSection(page, 'ciclo')
   await expect(page.getByTestId('partner-cycle')).toHaveCount(0)
 })
 
@@ -112,6 +117,7 @@ test('ciclo na nuvem: o servidor só entrega o que a dona liberou', async ({ bro
   d.setDate(d.getDate() - 22)
   const start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   await goTab(b, 'rotinas')
+  await goSection(b, 'ciclo')
   await b.getByTestId('cycle-start').click()
   const sheet = b.getByTestId('sheet-period')
   await sheet.getByTestId('period-start').fill(start)
@@ -130,6 +136,7 @@ test('ciclo na nuvem: o servidor só entrega o que a dona liberou', async ({ bro
   }
   await sync()
   await goTab(page, 'rotinas')
+  await goSection(page, 'ciclo')
   await expect(page.getByTestId('partner-cycle')).toContainText('Dia 23 · Pré-menstrual', { timeout: 15_000 })
 
   // ---- Ela fecha ("Só eu vejo"): a linha no servidor não diz mais nada e o Lucas deixa de ver
@@ -141,6 +148,7 @@ test('ciclo na nuvem: o servidor só entrega o que a dona liberou', async ({ bro
   await goTab(page, 'hoje')
   await expect(page.getByTestId('partner-cycle-warn')).toHaveCount(0, { timeout: 15_000 })
   await goTab(page, 'rotinas')
+  await goSection(page, 'ciclo')
   await expect(page.getByTestId('partner-cycle')).toHaveCount(0)
 
   expect(server.failures).toEqual([])

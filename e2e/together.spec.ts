@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test, goSection } from './fixtures'
 
 test('fazer junto: um começa, o outro entra, terminam e a tarefa conclui', async ({ page, errors }, info) => {
   void errors
@@ -7,6 +7,7 @@ test('fazer junto: um começa, o outro entra, terminam e a tarefa conclui', asyn
   await open(page)
 
   await goTab(page, 'nos')
+  await goSection(page, 'juntos')
   const section = page.getByTestId('focus-section')
   await section.getByTestId('focus-start').click()
   await expect(section.getByRole('alert')).toContainText('O que vocês vão fazer')
@@ -41,6 +42,7 @@ test('fazer junto: um começa, o outro entra, terminam e a tarefa conclui', asyn
 
   // parar também fecha
   await goTab(page, 'nos')
+  await goSection(page, 'juntos')
   await section.getByTestId('focus-title').fill('Lavar a louça')
   await section.getByTestId('focus-15').click()
   await section.getByTestId('focus-start').click()
@@ -55,6 +57,7 @@ test('caixinhas: quanto falta, quanto por mês, guardar, tirar e meta batida', a
   await open(page)
   await goTab(page, 'financas')
 
+  await goSection(page, 'planos')
   const viagem = page.getByTestId('goal-card').filter({ hasText: 'Viagem para a praia' })
   await expect(viagem).toContainText('R$ 1.500,00 de R$ 6.000,00')
   await expect(viagem.getByTestId('goal-status')).toContainText('Faltam R$ 4.500,00')

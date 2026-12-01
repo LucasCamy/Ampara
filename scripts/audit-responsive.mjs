@@ -76,13 +76,24 @@ for (const w of WIDTHS) {
 
   for (const scheme of ['light', 'dark']) {
     // tema pelo próprio botão do app: o uiStore regrava data-theme a cada mudança
-    if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== scheme) await p.locator('[data-testid="theme-toggle"]:visible').first().click()
+    if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== scheme) {
+      await p.locator('[data-testid="menu-open"]:visible').click()
+      await p.getByTestId('theme-toggle').click()
+      await check(`${scheme} menu`, `sheet-menu-${scheme}`)
+      await p.keyboard.press('Escape')
+      await p.getByTestId('sheet-menu').waitFor({ state: 'detached' })
+    }
     if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== scheme) report.push(`[${w}] não consegui trocar para o tema ${scheme}`)
-    for (const tab of ['hoje', 'agenda', 'nos', 'rotinas', 'financas', 'ajustes']) {
+    for (const tab of ['hoje', 'agenda', 'nos', 'rotinas', 'financas', 'ideias', 'ajustes']) {
       await p.evaluate((t) => (location.hash = '#/' + t), tab)
-      const views = tab === 'agenda' ? ['agenda-DAY', 'agenda-WEEK', 'agenda-MONTH', 'agenda-INBOX'] : tab === 'financas' ? ['fin-US', 'fin-MINE', 'fin-PARTNER'] : tab === 'ajustes' ? ['settings-group-casal', 'settings-group-nuvem', 'settings-group-aparelho', 'settings-group-atalhos'] : [null]
+      const views = tab === 'agenda' ? ['agenda-DAY', 'agenda-WEEK', 'agenda-MONTH', 'agenda-INBOX'] : tab === 'ideias' ? ['section-escrever', 'section-ideias', 'ideas-view-caixa'] : tab === 'nos' ? ['section-compras', 'section-juntos', 'section-datas'] : tab === 'rotinas' ? ['section-remedios', 'section-rotinas', 'section-ciclo'] : tab === 'financas' ? ['fin-US', 'section-gastos', 'section-planos', 'section-resumo', 'fin-MINE', 'fin-PARTNER'] : tab === 'ajustes' ? ['settings-group-casal', 'settings-group-nuvem', 'settings-group-aparelho', 'settings-group-atalhos'] : [null]
       for (const v of views) {
         if (v) await p.getByTestId(v).click()
+        // o escopo fica lembrado entre um tema e outro: as partes do casal só existem nele
+        if (v === 'settings-group-aparelho') {
+          await check(`${scheme} ${tab}/${v}-fechado`, `${scheme}-${tab}-${v}-fechado`)
+          await p.evaluate(() => document.querySelectorAll('details[data-testid^="fold-"]').forEach((d) => { d.removeAttribute('name'); d.open = true }))
+        }
         await check(`${scheme} ${tab}${v ? '/' + v : ''}`, `${scheme}-${tab}${v ? '-' + v : ''}`)
       }
     }
@@ -104,10 +115,15 @@ for (const w of WIDTHS) {
     if (!(await p.getByTestId('app').isVisible())) report.push(`[${w}] atalho ${k}: a sessão caiu`)
   }
   await p.evaluate(() => (location.hash = '#/rotinas'))
+  await p.getByTestId('section-remedios').click()
   await sheet(() => p.getByTestId('add-med').click(), 'newMed')
+  await p.getByTestId('section-rotinas').click()
   await sheet(() => p.getByTestId('add-routine').click(), 'routine')
   await p.evaluate(() => (location.hash = '#/agenda'))
+  await p.getByTestId('agenda-DAY').click()
   await sheet(() => p.getByTestId('agenda-new-event').click(), 'event')
+
+  await sheet(() => p.locator('[data-testid="dock-add"]:visible').click(), 'add')
 
   console.log(report.join('\n'))
   await p.close()

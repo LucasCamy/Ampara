@@ -82,3 +82,33 @@ coluna; com fonte larga em tela estreita, os atalhos do topo descem uma linha pa
 - **Ideias, caixa de entrada** e telas de entrada (criar espaço, senha): sem mudanças nesta rodada.
 - **Fonte:** Lexend, Atkinson Hyperlegible e "Leitura ampla" já existem em Ajustes > Aparelho. O padrão não
   foi alterado.
+
+## Revisão de 2026-12-01: menos coisas ao mesmo tempo
+
+Depois da revisão de 2026-11-26 as telas continuavam confusas. Alinhar não bastou: o problema era a
+quantidade. No celular, a barra do topo, a linha de contexto, o dock e a barra de abas somavam cerca de 15
+controles fixos e perto de 30% da altura, e várias abas passavam de 2.400 px com assuntos misturados.
+
+| Antes | Agora |
+|---|---|
+| Seletor de pessoa, microfone, cadeado e tema em todas as telas | Um botão "Você" (nome + bateria) que abre um menu |
+| Dock com 4 botões | "Anotar" (4 opções) e "Ajuda" no topo, a um toque |
+| Nós, Cuidados e Finanças do casal em uma rolagem | Um assunto por vez |
+| Ajustes > Aparelho com tudo aberto | Lista de assuntos; abre um de cada vez |
+| Pedido de apoio com a lista do que acalma aberta | Ações primeiro; a lista abre ao tocar |
+| "Para hoje" com 3 cartões | 1 cartão e "Mais para hoje (N)" |
+
+Custo aceito: registrar tarefa, gasto ou remédio passa de 1 para 2 toques. Os atalhos do app instalado
+(`?quick=`) continuam abrindo direto.
+
+### Agenda e Ideias (mesma data)
+
+| Antes | Agora |
+|---|---|
+| Agenda com quatro fileiras de controles antes do conteúdo | "De quem" ao lado do título; visão e período |
+| Dia em duas listas e linha do tempo com horas "Livre" | "Com hora marcada" em ordem, depois "Quando der" |
+| Dois botões grandes em cada tarefa | "Mais opções" abre adiar, enviar e ajuda |
+| Ideias: campo, botões, visões, filtros e lista juntos | Escrever · Ideias · Caixa, um por vez |
+| Filtros sempre à vista | Recolhidos em "Filtrar" |
+
+"Anotar" passou a marcar compromisso também.

@@ -88,7 +88,7 @@ export function QuickCaptureSheet({ params, onDone }: { params: Record<string, s
       setError('Escreva ou dite o que você quer guardar.')
       return
     }
-    ui.toast('Guardado em Ideias, na Caixa de entrada', { undo: () => { deletePendingCapture(id) }, action: { label: 'Ver', onClick: () => ui.setTab('ideias') } })
+    ui.toast('Guardado em Ideias, na Caixa de entrada', { undo: () => { deletePendingCapture(id) }, action: { label: 'Ver', onClick: () => { ui.setSection('ideias', 'caixa'); ui.setTab('ideias') } } })
     onDone()
   }
 

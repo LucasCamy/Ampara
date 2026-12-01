@@ -30,8 +30,11 @@ import { OrganizeIdeaSheet } from './OrganizeIdeaSheet'
 import { ConcretizeSheet } from './ConcretizeSheet'
 import { AskIdeasSheet } from './AskIdeasSheet'
 import { ConversationSheet } from './ConversationSheet'
+import { AddSheet, MenuSheet } from './ShellSheets'
 
 const TITLES: Record<SheetKind, { title: string; description: string }> = {
+  add: { title: 'Anotar', description: 'O que você quer guardar?' },
+  menu: { title: 'Você', description: 'Quem usa, sua bateria e o aparelho.' },
   quickCapture: { title: 'Captura livre', description: 'Escreva ou dite uma frase. Confira o que foi entendido antes de salvar.' },
   unstuck: { title: 'Travei', description: 'Um começo pequeno, sem cobrança.' },
   templates: { title: 'Ideias para começar', description: 'Escolha o que ajuda agora. Dá para desfazer.' },
@@ -119,6 +122,8 @@ export function SheetHost() {
         ) : undefined
       }
     >
+      {sheet?.kind === 'add' ? <AddSheet /> : null}
+      {sheet?.kind === 'menu' ? <MenuSheet /> : null}
       {sheet?.kind === 'task' && exists ? <TaskSheet key={editId ?? 'new'} params={sheet.params} onDone={close} /> : null}
       {sheet?.kind === 'quickCapture' ? <QuickCaptureSheet params={sheet.params} onDone={close} /> : null}
       {sheet?.kind === 'expense' ? <ExpenseSheet params={sheet.params} onDone={close} /> : null}

@@ -41,6 +41,7 @@ function SheetFrame({ onClose, title, description, children, footer, testId }: S
   const reduce = useReducedMotion()
   const present = useIsPresent()
   const panelRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!present) return
@@ -86,6 +87,22 @@ function SheetFrame({ onClose, title, description, children, footer, testId }: S
   }, [present, onClose])
 
   const enter = { duration: reduce ? 0 : 0.26, ease: [0.32, 0.72, 0, 1] as const }
+  // troca de conteúdo com a gaveta aberta ("Anotar" > "Tarefa"): volta ao topo e foca como numa abertura
+  const firstContent = useRef(testId)
+  useEffect(() => {
+    if (!present || firstContent.current === testId) return
+    firstContent.current = testId
+    const raf = requestAnimationFrame(() => {
+      const panel = panelRef.current
+      if (!panel) return
+      if (scrollRef.current) scrollRef.current.scrollTop = 0
+      const auto = panel.querySelector<HTMLElement>('[data-autofocus]')
+      if (auto) auto.focus({ preventScroll: true })
+      else if (!panel.contains(document.activeElement)) panel.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [testId, present])
+
   // fechada pelo gesto: a própria gaveta já deslizou para fora; a saída do Motion não anima de novo
   const [dragClosed, setDragClosed] = useState(false)
   const exit = { duration: reduce || dragClosed ? 0 : 0.17, ease: [0.65, 0, 0.35, 1] as const }
@@ -97,7 +114,6 @@ function SheetFrame({ onClose, title, description, children, footer, testId }: S
    * conteúdo (não briga com a rolagem). Só transform e opacity, direto no elemento (compositor, regra 6).
    */
   const overlayRef = useRef<HTMLDivElement>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y0: number; y: number; t: number; v: number; dy: number } | null>(null)
   const setDrag = (dy: number) => {
     const panel = panelRef.current

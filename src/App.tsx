@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Toaster } from './components/Toaster'
 import { ScreenSkeleton } from './components/Skeleton'
-import { BottomNav, Dock, Sidebar } from './features/shell/Nav'
+import { AddButton, BottomNav, Sidebar } from './features/shell/Nav'
 import { UpdateBanner } from './features/shell/UpdateBanner'
-import { ContextRow, TopBar } from './features/shell/TopBar'
+import { TopBar } from './features/shell/TopBar'
 import { LoadingScreen, LoginScreen, SetupScreen, WelcomeScreen } from './features/auth/AuthScreens'
 import { useAuth } from './auth/session'
 import { SheetHost } from './features/sheets/SheetHost'
@@ -111,6 +111,7 @@ function useDesktopShortcut() {
   useEffect(() => {
     const off = desktopBridge()?.onShortcut?.(() => {
       ui.closeSheet()
+      ui.setSection('ideias', 'escrever')
       ui.setTab('ideias')
       window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('[data-testid="idea-capture-input"]')?.focus(), 80)
     })
@@ -167,13 +168,12 @@ function AppShell() {
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />
-        <ContextRow />
-        <main id="conteudo" className="mx-auto w-full max-w-[720px] px-4 pt-4 pb-[calc(160px+env(safe-area-inset-bottom))] lg:max-w-[1180px] lg:px-8 lg:pt-8 lg:pb-12">
+        <main id="conteudo" className="mx-auto w-full max-w-[720px] px-4 pt-4 pb-[calc(148px+env(safe-area-inset-bottom))] lg:max-w-[1180px] lg:px-8 lg:pt-8 lg:pb-12">
           <UpdateBanner />
           <Screen />
         </main>
       </div>
-      <Dock />
+      <AddButton />
       <BottomNav />
       <SheetHost />
       <Toaster />

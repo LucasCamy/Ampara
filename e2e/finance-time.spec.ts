@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, quick, setViewer, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, quick, setViewer, shot, test, goSection } from './fixtures'
 
 /** Relógio fixo: 2026-11-05. No exemplo, Internet (08/11) e Aluguel (11/11) são contas fixas do casal. */
 test('finanças no tempo: contas fixas, baixa com outro valor, parcelado, vencida e meses', async ({ page, errors }, info) => {
@@ -12,10 +12,12 @@ test('finanças no tempo: contas fixas, baixa com outro valor, parcelado, vencid
   const paidRow = (title: string) => page.locator(`[data-testid="couple-row"][data-title="${title}"]`)
 
   // ---- contas fixas: aparecem nas regras e já estão previstas no mês que vem
+  await goSection(page, 'planos')
   await expect(page.getByTestId('rules-COUPLE').getByTestId('rule-row')).toHaveCount(2)
   await expect(page.getByTestId('rules-COUPLE')).toContainText('R$ 2.520,00 por mês')
   await page.getByTestId('month-next').click()
   await expect(page.getByTestId('month-label')).toHaveText(/dezembro de 2026/i)
+  await goSection(page, 'resumo')
   await expect(predicted('Aluguel')).toContainText('Fixa mensal')
   await expect(predicted('Aluguel')).toContainText('Vence 11/12')
   await page.getByTestId('month-today').click()
@@ -27,13 +29,16 @@ test('finanças no tempo: contas fixas, baixa com outro valor, parcelado, vencid
   await pay.getByTestId('pay-amount').pressSequentially('13490')
   await pay.getByTestId('pay-save').click()
   await expect(pay).toBeHidden()
+  await goSection(page, 'gastos')
   await expect(paidRow('Internet')).toContainText('R$ 134,90')
   await expect(predicted('Internet')).toHaveCount(0)
   await paidRow('Internet').getByTestId('tx-open').click()
   await page.getByTestId('sheet-tx').getByTestId('tx-unpay').click()
+  await goSection(page, 'resumo')
   await expect(predicted('Internet')).toHaveCount(1)
   // baixa rápida
   await predicted('Internet').getByTestId('pay-me').click()
+  await goSection(page, 'gastos')
   await expect(paidRow('Internet')).toHaveCount(1)
 
   // ---- parcelado: 10x, a primeira paga hoje, as outras previstas nos próximos meses
@@ -50,6 +55,7 @@ test('finanças no tempo: contas fixas, baixa com outro valor, parcelado, vencid
   await expect(exp).toBeHidden()
   await expect(paidRow('Geladeira')).toContainText('Parcela 1/10')
   await page.getByTestId('month-next').click()
+  await goSection(page, 'resumo')
   await expect(predicted('Geladeira')).toContainText('Parcela 2/10')
   await expect(predicted('Geladeira')).toContainText('R$ 120,00')
   // cancelar as que faltam: some deste mês e dos próximos
@@ -59,6 +65,7 @@ test('finanças no tempo: contas fixas, baixa com outro valor, parcelado, vencid
   await page.getByTestId('month-next').click()
   await expect(predicted('Geladeira')).toHaveCount(0)
   await page.getByTestId('month-today').click()
+  await goSection(page, 'gastos')
   await expect(paidRow('Geladeira')).toContainText('Parcela 1/10')
 
   // ---- conta que já venceu: vermelha, com quantos dias
@@ -69,20 +76,25 @@ test('finanças no tempo: contas fixas, baixa com outro valor, parcelado, vencid
   await exp.getByTestId('expense-date').fill('2026-11-01')
   await exp.getByTestId('expense-save').click()
   await expect(exp).toBeHidden()
+  await goSection(page, 'resumo')
   await expect(predicted('Conta de água')).toContainText('Vencida há 4 dias (01/11)')
   await noHorizontalOverflow(page)
   await shot(page, '96-financas-baixa', info.project.name)
 
   // ---- editar a conta fixa (vale para os previstos) e encerrar
+  await goSection(page, 'planos')
   await page.getByTestId('rules-COUPLE').getByTestId('rule-row').filter({ hasText: 'Aluguel' }).getByTestId('rule-edit').click()
   const rule = page.getByTestId('sheet-rule')
   await rule.getByTestId('rule-amount').pressSequentially('250000')
   await rule.getByTestId('rule-save').click()
   await expect(rule).toBeHidden()
+  await goSection(page, 'resumo')
   await expect(predicted('Aluguel')).toContainText('R$ 2.500,00')
+  await goSection(page, 'planos')
   await page.getByTestId('rules-COUPLE').getByTestId('rule-row').filter({ hasText: 'Aluguel' }).getByTestId('rule-edit').click()
   await rule.getByTestId('rule-end').click()
   await page.getByTestId('month-next').click()
+  await goSection(page, 'resumo')
   await expect(predicted('Aluguel')).toHaveCount(0)
   await page.getByTestId('month-today').click()
   await expect(predicted('Aluguel')).toHaveCount(1)
@@ -111,5 +123,6 @@ test('conta fixa pessoal: só a dona vê a regra', async ({ page, errors }) => {
   await page.getByTestId('fin-MINE').click()
   await expect(page.getByTestId('rules-PERSONAL').getByTestId('rule-row')).toHaveCount(0)
   await page.getByTestId('fin-US').click()
+  await goSection(page, 'planos')
   await expect(page.getByTestId('rules-COUPLE')).not.toContainText('Streaming')
 })

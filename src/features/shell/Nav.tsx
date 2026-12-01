@@ -1,7 +1,7 @@
-import { CalendarDays, CircleCheck, Heart, HeartPulse, LifeBuoy, Lightbulb, ListPlus, Mic, ReceiptText, Settings, Sun, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Heart, HeartPulse, Lightbulb, Plus, Settings, Sun, Wallet, type LucideIcon } from 'lucide-react'
 import { cx } from '../../components/ui'
-import { ui, useUi, type SheetKind, type Tab } from '../../store/ui'
-import { BatterySelector, LockButton, PerspectiveSwitch, SyncPill, ThemeToggle } from './TopBar'
+import { ui, useUi, type Tab } from '../../store/ui'
+import { HelpButton, MenuButton, SyncPill } from './TopBar'
 import { useIsSolo, usePeople } from '../../store/hooks'
 
 export const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
@@ -19,13 +19,6 @@ export function useTabs() {
   const ideas = me.enabledModules?.ideas !== false
   return TABS.filter((t) => t.id !== 'ideias' || ideas)
 }
-
-export const QUICK: { kind: SheetKind; label: string; short: string; icon: LucideIcon }[] = [
-  { kind: 'task', label: 'Tarefa rápida', short: 'Tarefa', icon: ListPlus },
-  { kind: 'expense', label: 'Registrar gasto', short: 'Gasto', icon: ReceiptText },
-  { kind: 'med', label: 'Confirmar remédio', short: 'Remédio', icon: CircleCheck },
-  { kind: 'sos', label: 'Pedir ajuda', short: 'Ajuda', icon: LifeBuoy },
-]
 
 export function BottomNav() {
   const isSolo = useIsSolo()
@@ -56,57 +49,41 @@ export function BottomNav() {
   )
 }
 
-/** Dock flutuante ARQ-E: captura em 1 toque, acima da Bottom Nav no mobile */
-export function Dock() {
-  const isSolo = useIsSolo()
+/** Um botão só para anotar qualquer coisa: fica acima da barra de abas, ao alcance do polegar */
+export function AddButton() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-30 px-3 lg:hidden">
-      <div
-        role="toolbar"
-        aria-label="Captura rápida"
-        className="pointer-events-auto mx-auto grid max-w-[520px] grid-cols-4 gap-1 rounded-[24px] border border-line bg-surface p-1.5 shadow-float"
-      >
-        {QUICK.map((q) => (
-          <button
-            key={q.kind}
-            type="button"
-            onClick={() => ui.openSheet(q.kind)}
-            aria-label={isSolo && q.kind === 'sos' ? 'Travei' : q.label}
-            data-testid={`dock-${q.kind}`}
-            className={cx(
-              'press flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[18px] text-[12px] font-bold',
-              q.kind === 'sos' ? 'bg-err-soft text-err' : q.kind === 'task' ? 'btn-primary' : 'hoverable text-ink',
-            )}
-          >
-            <q.icon size={20} aria-hidden />
-            {isSolo && q.kind === 'sos' ? 'Travei' : q.short}
-          </button>
-        ))}
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 px-4 lg:hidden">
+      <div className="mx-auto flex max-w-[688px] justify-end">
+        <button
+          type="button"
+          onClick={() => ui.openSheet('add')}
+          data-testid="dock-add"
+          className="press btn-primary pointer-events-auto inline-flex min-h-14 items-center gap-2 rounded-full pr-5 pl-4 text-[15px] font-bold shadow-float"
+        >
+          <Plus size={22} aria-hidden />
+          Anotar
+        </button>
       </div>
     </div>
   )
 }
 
-/** Sidebar do desktop: recompõe navegação + captura rápida + contexto do casal */
+/** Sidebar do desktop: as duas ações, os lugares e "Você" */
 export function Sidebar() {
   const isSolo = useIsSolo()
   const tab = useUi((s) => s.tab)
   const tabs = useTabs()
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[288px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-4 py-5 lg:flex">
-      <div className="flex items-center justify-between px-1">
-        <span className="text-[22px] font-extrabold tracking-tight text-ink">
-          Ampara<span className="text-action">.</span>
-        </span>
-        <ThemeToggle />
-      </div>
-      {!isSolo ? <div>
-        <p className="mb-1.5 px-1 text-[12px] font-semibold text-muted">Visão de quem está usando</p>
-        <PerspectiveSwitch compact />
-      </div> : null}
-      <div>
-        <p className="mb-1.5 px-1 text-[12px] font-semibold text-muted">Minha bateria mental</p>
-        <BatterySelector compactLabels fill />
+    <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-4 py-5 lg:flex">
+      <span className="px-1 text-[22px] font-extrabold tracking-tight text-ink">
+        Ampara<span className="text-action">.</span>
+      </span>
+      <div className="flex flex-col gap-2">
+        <button type="button" onClick={() => ui.openSheet('add')} data-testid="dock-add" className="press btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold">
+          <Plus size={20} aria-hidden />
+          Anotar
+        </button>
+        <HelpButton block />
       </div>
       <nav aria-label="Navegação principal">
         <ul className="flex flex-col gap-1">
@@ -132,30 +109,9 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
-      <div>
-        <p className="mb-2 px-1 text-[12px] font-semibold text-muted">Captura rápida</p>
-        <button type="button" onClick={() => ui.openSheet('quickCapture')} data-testid="quick-capture" className="press hoverable mb-2 flex min-h-12 w-full items-center gap-2 rounded-[14px] border border-line px-3 text-[14px] font-semibold text-ink"><Mic size={18} aria-hidden />Captura livre</button>
-        <div className="grid grid-cols-2 gap-2">
-          {QUICK.map((q) => (
-            <button
-              key={q.kind}
-              type="button"
-              onClick={() => ui.openSheet(q.kind)}
-              data-testid={`side-quick-${q.kind}`}
-              className={cx(
-                'press flex min-h-12 items-center gap-2 rounded-[14px] px-3 text-[14px] font-semibold',
-                q.kind === 'sos' ? 'bg-err-soft text-err' : q.kind === 'task' ? 'btn-primary' : 'bg-subtle text-ink hoverable',
-              )}
-            >
-              <q.icon size={18} aria-hidden />
-              {isSolo && q.kind === 'sos' ? 'Travei' : q.short}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-auto flex flex-col gap-2">
+        <MenuButton block />
         <SyncPill />
-        <LockButton withLabel />
       </div>
     </aside>
   )

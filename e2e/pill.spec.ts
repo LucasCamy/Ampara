@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, setViewer, shot, test, openStock } from './fixtures'
 
 /** Anticoncepcional em cartela (relógio fixo: 2026-11-05) */
 test('cartela: comprimido do dia, pausa sem lembrete e aviso da cartela nova', async ({ page, errors }, info) => {
@@ -10,6 +10,7 @@ test('cartela: comprimido do dia, pausa sem lembrete e aviso da cartela nova', a
 
   // exemplo: cartela 21 + 7 começou há 10 dias
   await goTab(page, 'rotinas')
+  await openStock(page)
   const seedPill = page.getByTestId('med-settings').filter({ hasText: 'Anticoncepcional' })
   await expect(seedPill.getByTestId('pack-line')).toContainText('Comprimido 11 de 21')
 
@@ -28,6 +29,7 @@ test('cartela: comprimido do dia, pausa sem lembrete e aviso da cartela nova', a
   await expect(sheet).toBeHidden()
 
   const card = page.getByTestId('med-settings').filter({ hasText: 'Pílula nova' })
+  await openStock(page)
   await expect(card.getByTestId('pack-line')).toHaveAttribute('data-pause', 'true')
   await expect(card.getByTestId('pack-line')).toContainText('Pausa · dia 4 de 4')
   // na pausa não existe dose
@@ -43,6 +45,7 @@ test('cartela: comprimido do dia, pausa sem lembrete e aviso da cartela nova', a
 
   // cartela pede um horário só
   await goTab(page, 'rotinas')
+  await openStock(page)
   await card.getByTestId('med-edit').click()
   await sheet.getByTestId('new-med-time-add').click()
   await sheet.getByTestId('new-med-save').click()

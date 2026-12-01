@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { expect, goTab, noHorizontalOverflow, open, skipTour, test, goSettings, quick, type Page } from './fixtures'
+import { expect, goTab, noHorizontalOverflow, open, skipTour, test, goSettings, quick, type Page, goSection, expectViewer } from './fixtures'
 
 /**
  * Dois aparelhos contra o Supabase real do Docker. Confere a interface E o que ficou gravado no Postgres.
@@ -26,7 +26,7 @@ test('Supabase real: cria conta, sobe os dados, pareia o segundo aparelho e resp
 
   // ---- Aparelho do Lucas: espaço local + presente secreto, depois conecta a nuvem
   await open(page)
-  await page.locator('[data-testid="dock-expense"]:visible, [data-testid="side-quick-expense"]:visible').first().click()
+  await quick(page, 'expense')
   const sheet = page.getByTestId('sheet-expense')
   await sheet.getByTestId('expense-amount').pressSequentially('25000')
   await sheet.getByTestId('expense-description').fill('Colar de presente')
@@ -78,7 +78,7 @@ test('Supabase real: cria conta, sobe os dados, pareia o segundo aparelho e resp
   await b.getByTestId('cloud-entry-password2').fill(PW_B)
   await b.getByTestId('cloud-entry-submit').click()
   await expect(b.getByTestId('app')).toBeVisible({ timeout: 30_000 })
-  await expect(b.locator('[data-testid="viewer-B"]:visible')).toHaveAttribute('aria-checked', 'true')
+  await expectViewer(b, 'B')
   await noHorizontalOverflow(b)
 
   const userB = sql(`select id from auth.users where email = ${lit(emailB)}`)
@@ -87,11 +87,12 @@ test('Supabase real: cria conta, sobe os dados, pareia o segundo aparelho e resp
 
   // dados do casal desceram do Postgres; o presente do Lucas não (RLS)
   await goTab(b, 'financas')
+  await goSection(b, 'gastos')
   await expect(b.getByTestId('couple-list')).toContainText('Supermercado')
   await expect(b.getByText('Colar de presente')).toHaveCount(0)
 
   // ---- Ela lança um gasto do casal; vai para o Postgres e chega ao aparelho do Lucas
-  await b.locator('[data-testid="dock-expense"]:visible, [data-testid="side-quick-expense"]:visible').first().click()
+  await quick(b, 'expense')
   const sheetB = b.getByTestId('sheet-expense')
   await sheetB.getByTestId('expense-amount').pressSequentially('8000')
   await sheetB.getByTestId('expense-description').fill('Pizza de sexta')

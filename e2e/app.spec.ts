@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, open, quick, setEnergy, setViewer, shot, test } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, open, quick, setEnergy, setViewer, shot, test, goSection, openStock } from './fixtures'
 
 test.describe('Ampara', () => {
   test('Bateria 10% simplifica o Hoje para 1 ação + pedir ajuda', async ({ page, errors }, info) => {
@@ -49,6 +49,7 @@ test.describe('Ampara', () => {
     const dose = page.locator('[data-testid="dose-card"][data-med="Venvanse 30mg"]')
     await expect(dose.locator('[data-status="ok"]')).toContainText('Tomado às 08:04')
     await expect(dose).toHaveClass(/ledger-ok/)
+    await openStock(page)
     await expect(page.locator('[data-testid="med-settings"][data-med="Venvanse 30mg"]').getByTestId('stock-line')).toContainText('11 comprimidos')
     await shot(page, '04-remedios-tomado', info.project.name)
     await noHorizontalOverflow(page)
@@ -114,7 +115,9 @@ test.describe('Ampara', () => {
     await expect(page.getByText('Colar de presente')).toHaveCount(0)
     await shot(page, '06-financas-dele-leitura', info.project.name)
     await page.getByTestId('fin-US').click()
+    await goSection(page, 'gastos')
     await expect(page.getByTestId('couple-list')).toContainText('Farmácia do casal')
+    await goSection(page, 'resumo')
     await expect(page.getByTestId('balance-sentence')).toHaveText('Você transfere R$ 132,95 para Lucas para zerar novembro')
 
     // Lucas desliga a chave
