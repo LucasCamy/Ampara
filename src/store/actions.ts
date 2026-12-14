@@ -366,6 +366,8 @@ export function snoozeDose(medId: string, date: string, time: string) {
     tx.put('medLogs', snoozeWater(log, new Date()))
   })
   tickNow()
+  // a contagem vira a tela inteira: o copo de água é a única coisa a fazer agora
+  ui.openWater(logId(medId, date, time))
   ui.toast('Pegando água · lembro de novo em 5 min', { undo, tone: 'warn' })
 }
 

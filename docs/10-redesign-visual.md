@@ -16,8 +16,12 @@ O que entrou no código:
 - Dinheiro: o "Encontro de contas" virou o cartão principal da sala Nós.
 - Cabeça: quando há coisas soltas, um cartão "N coisas soltas · Separar agora" logo abaixo do campo de escrever.
 
-Ainda não entrou: "Pegando água" em tela cheia e Pedir apoio em telas grandes como no Figma (os dois continuam no
-cartão e na gaveta atuais, já com o visual novo), e a grade de assuntos da sala Cabeça.
+- Pegando água: ao adiar o remédio, a tela inteira vira a contagem de 5 min (`WaterScreen`), com Tomei, Mais 5 minutos
+  e Voltar ao app embaixo (longe do aviso de Desfazer, que fica no topo). Fechar não resolve a dose; ela some sozinha
+  quando a dose é tomada ou pulada, inclusive em outro aparelho.
+
+Ainda não entrou: Pedir apoio em telas grandes como no Figma (continua na gaveta atual, já com o visual novo) e a grade
+de assuntos da sala Cabeça.
 
 Figma: https://www.figma.com/design/Cl0axyemka5y0pxmYcvjCp
 (página **Fundamentos**: princípios, cor, tipografia, componentes; página **Telas**: 6 telas em 390 px, tema claro).

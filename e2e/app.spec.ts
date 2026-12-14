@@ -34,14 +34,25 @@ test.describe('Ampara', () => {
     await expect(card).toContainText('12 na caixa')
 
     await card.getByTestId('dose-snooze').click()
-    const snooze = card.locator('[data-status="snooze"]')
-    await expect(snooze).toContainText(/Pegando água · 0[45]:\d\d/)
-    await expect(card).toHaveClass(/ledger-dashed/)
+    // o adiamento vira a tela inteira, com a contagem regressiva
+    const water = page.getByTestId('water-screen')
+    await expect(water).toBeVisible()
+    await expect(water.getByTestId('water-countdown')).toHaveText(/0[45]:\d\d/)
     await page.clock.fastForward(60_000)
+    await expect(water.getByTestId('water-countdown')).toHaveText(/0[34]:\d\d/)
+    await shot(page, '03-remedio-agua', info.project.name)
+
+    // fechar não resolve a dose: o cartão continua em "Pegando água"
+    await water.getByTestId('water-close').click()
+    await expect(water).toBeHidden()
+    const snooze = card.locator('[data-status="snooze"]')
     await expect(snooze).toContainText(/Pegando água · 0[34]:\d\d/)
+    await expect(card).toHaveClass(/ledger-dashed/)
     await shot(page, '03-remedio-snooze', info.project.name)
 
-    await card.getByTestId('dose-take').click()
+    await card.getByTestId('dose-snooze').click()
+    await water.getByTestId('water-take').click()
+    await expect(water).toBeHidden()
     await expect(page.getByTestId('toast').last()).toContainText('Tomado às 08:04')
     await expect(page.getByTestId('toast').last()).toContainText('restam 11')
 

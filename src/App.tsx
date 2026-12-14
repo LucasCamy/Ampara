@@ -9,6 +9,7 @@ import { LoadingScreen, LoginScreen, SetupScreen, WelcomeScreen } from './featur
 import { useAuth } from './auth/session'
 import { SheetHost } from './features/sheets/SheetHost'
 import { TodayScreen } from './features/today/TodayScreen'
+import { WaterScreen } from './features/today/WaterScreen'
 import { ui, uiStore, useUi, type Tab } from './store/ui'
 import { tourSeen } from './features/sheets/TourSheet'
 import { consumeLaunchLink } from './sync/deeplink'
@@ -185,6 +186,7 @@ function AppShell() {
       </div>
       <BottomNav />
       <SheetHost />
+      <WaterScreen />
       <Toaster />
     </div>
   )

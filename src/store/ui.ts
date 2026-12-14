@@ -37,6 +37,8 @@ export interface UiState {
   /** Assunto aberto em cada tela dividida em assuntos (Nós, Cuidados, Finanças): um por vez */
   sections?: Partial<Record<Tab, string>>
   toasts: Toast[]
+  /** "Pegando água" em tela cheia: id da dose (`medId@data@hora`) adiada em 5 min, ou nada */
+  water?: string | null
 }
 
 const PREFS_KEY = 'ampara:prefs'
@@ -174,6 +176,12 @@ export const ui = {
   launchQuick(kind: SheetKind, params: Record<string, string> = {}) {
     if (kind === 'med' || kind === 'sos') ui.setTab('hoje')
     ui.openSheet(kind, params)
+  },
+  openWater(id: string) {
+    uiStore.set((s) => ({ ...s, water: id }))
+  },
+  closeWater() {
+    uiStore.set((s) => (s.water ? { ...s, water: null } : s))
   },
   closeSheet() {
     uiStore.set((s) => (s.sheet ? { ...s, sheet: null } : s))
