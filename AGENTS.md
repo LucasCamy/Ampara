@@ -13,7 +13,8 @@ arquivo prevalecem; registre a divergência em `IMPLEMENTATION_PLAN.md`.
 - React 19 + TypeScript `strict` + Vite
 - Tailwind CSS v4 (`@tailwindcss/vite`) com a paleta padrão **removida** (`--color-*: initial`)
 - `motion/react` para gavetas e toasts, `lucide-react` para ícones
-- `@fontsource/plus-jakarta-sans` (interface e display) e `@fontsource/jetbrains-mono` (dados)
+- `@fontsource/nunito` (títulos, botões, controles e números) e `@fontsource/atkinson-hyperlegible` (texto corrido);
+  `@fontsource/lexend` como opção de leitura. Direção visual "Uma coisa por vez": `docs/10-redesign-visual.md`
 - Autenticação local obrigatória com cofre cifrado (WebCrypto: PBKDF2 600k + AES-GCM 256), ver `SECURITY.md`
 - Persistência local cifrada em IndexedDB (`ampara-local`, `vault.primary`) + fila `sync_outbox`; `localStorage` (`ampara:vault:v1`) apenas para migração e fallback cifrado
 - Vitest (domínio) e Playwright (E2E, usa o Microsoft Edge instalado via `channel: 'msedge'`)
@@ -50,6 +51,7 @@ src/
 server/push/   backend: migrate.ts (aplica o schema.sql ao subir), plan.ts (decide os lembretes, puro e testado) e worker.ts (banco + envio)
   components/  primitivas de UI (Sheet, Toast, StatusBadge, Chip, Field...)
   features/    telas: today, agenda, us (aba Nós), routines, cycle, finance, ideas (segundo cérebro), settings, sheets, shell; alerts (avisos com som por categoria)
+               shell/rooms.ts agrupa as telas em 4 salas (Agora, Nós, Cabeça, Eu); a aba (`Tab`) continua sendo o endereço
   styles/      tokens.css (fonte única de cor, raio, sombra e motion)
 supabase/      schema.sql (idempotente, RLS da privacidade) e tests/validate.sql
 docker/       roles do Postgres e gateway nginx do docker-compose.yml
@@ -63,10 +65,12 @@ public/        manifest.webmanifest, ícones, sw.js
 2. **Um acento de ação** (`--action`). Verde, âmbar e vermelho são exclusivos de estado semântico.
    As cores `--care-*` só identificam tipos de coisa (ícone colorido e cartão preenchido quando feito), nunca
    indicam estado nem ação. Mapas por tipo em `src/domain/identity.ts`; use `IdentityIcon`.
+   As cores de sala (`--room-*`: Agora, Nós, Cabeça, Eu) dizem onde a pessoa está. Use `data-room` com
+   `.room-fill`, `.room-mark`, `.room-dot` e `.hero` (cartão principal da sala); nunca para estado nem ação.
 3. **Estado = ícone + texto + cor + traço.** Confirmado: `CircleCheck` + borda sólida. Previsto/pendente/snooze:
    `CircleDashed`/`Clock` + borda tracejada. Atrasado/SOS: `SquareX`/`HeartHandshake` + `--state-err`.
    Use sempre `<StatusBadge>` e as classes `.ledger-solid` / `.ledger-dashed`.
-4. **Números nunca mudos.** Valores em R$, horários e estoques usam `font-data` (`tabular-nums`) e vêm com
+4. **Números nunca mudos.** Valores em R$, horários e estoques usam `font-data` (Nunito, `tabular-nums`) e vêm com
    unidade, pessoa e janela de tempo. Dinheiro é sempre inteiro em centavos (`amountCents`).
 5. **Anti-flick.** Abas, chips e filtros trocam o estado ativo sem transição. Transição de cor só em `hover`.
 6. **Gavetas no compositor.** Animar apenas `transform` em string e `opacity`. Sem `backdrop-filter`.

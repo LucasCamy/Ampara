@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Toaster } from './components/Toaster'
 import { ScreenSkeleton } from './components/Skeleton'
-import { AddButton, BottomNav, Sidebar } from './features/shell/Nav'
+import { BottomNav, RoomTabs, Sidebar } from './features/shell/Nav'
+import { roomOf } from './features/shell/rooms'
 import { UpdateBanner } from './features/shell/UpdateBanner'
 import { TopBar } from './features/shell/TopBar'
 import { LoadingScreen, LoginScreen, SetupScreen, WelcomeScreen } from './features/auth/AuthScreens'
@@ -151,6 +152,18 @@ function usePendingIdeas() {
   }, [viewer, ideasOn])
 }
 
+/** A sala aberta pinta os detalhes da tela (cor de identidade, nunca de estado) */
+function RoomMain() {
+  const tab = useUi((s) => s.tab)
+  return (
+    <main id="conteudo" data-room={roomOf(tab).id} className="mx-auto w-full max-w-[720px] px-5 pt-3 pb-[calc(120px+env(safe-area-inset-bottom))] lg:max-w-[1180px] lg:px-10 lg:pt-10 lg:pb-12">
+      <UpdateBanner />
+      <RoomTabs />
+      <Screen />
+    </main>
+  )
+}
+
 function AppShell() {
   useQuickLaunch()
   useDesktopShortcut()
@@ -168,12 +181,8 @@ function AppShell() {
       <Sidebar />
       <div className="min-w-0 flex-1">
         <TopBar />
-        <main id="conteudo" className="mx-auto w-full max-w-[720px] px-4 pt-4 pb-[calc(148px+env(safe-area-inset-bottom))] lg:max-w-[1180px] lg:px-8 lg:pt-8 lg:pb-12">
-          <UpdateBanner />
-          <Screen />
-        </main>
+        <RoomMain />
       </div>
-      <AddButton />
       <BottomNav />
       <SheetHost />
       <Toaster />

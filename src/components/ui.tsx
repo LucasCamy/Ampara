@@ -18,13 +18,13 @@ export function Title({
   id?: string
 }) {
   const sizes = {
-    xl: 'text-[28px] leading-[1.15] sm:text-[34px]',
-    lg: 'text-[22px] leading-tight sm:text-[26px]',
-    md: 'text-[18px] leading-snug',
-    sm: 'text-[15px] leading-snug',
+    xl: 'text-[30px] leading-[1.15] sm:text-[36px]',
+    lg: 'text-[30px] leading-[1.15] sm:text-[34px]',
+    md: 'text-[20px] leading-snug',
+    sm: 'text-[16px] leading-snug',
   }
   return (
-    <Tag id={id} className={cx('font-bold tracking-tight text-ink', sizes[size])}>
+    <Tag id={id} className={cx('font-display font-extrabold tracking-[-0.01em] text-ink', sizes[size])}>
       {anchor}
       {rest ? <span className="text-muted"> {rest}</span> : null}
     </Tag>
@@ -48,7 +48,7 @@ export function StatusBadge({ kind, children, className }: { kind: StatusKind; c
   return (
     <span
       data-status={kind}
-      className={cx('inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[13px] font-semibold', cls, className)}
+      className={cx('font-display inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full border-[1.5px] px-2.5 py-0.5 text-[13px] font-bold', cls, className)}
     >
       <Icon size={15} strokeWidth={2.4} aria-hidden className="shrink-0" />
       <span className="tabular min-w-0 break-words">{children}</span>
@@ -97,7 +97,7 @@ export function Segmented<T extends string>({
         aria-labelledby={id}
         // stretch: colunas iguais até o tablet; no computador cada opção tem a largura natural do rótulo completo
         className={cx(
-          'gap-1 rounded-[16px] bg-subtle p-1',
+          'gap-1 rounded-full bg-subtle p-1',
           fill ? 'grid w-full auto-cols-fr grid-flow-col' : stretch ? 'grid w-full auto-cols-fr grid-flow-col lg:inline-flex lg:w-auto' : 'inline-flex max-w-full',
         )}
       >
@@ -126,10 +126,11 @@ export function Segmented<T extends string>({
                 }
               }}
               className={cx(
-                'press inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[12px] font-semibold whitespace-nowrap',
-                size === 'sm' ? 'min-h-11 px-2.5 text-[13px]' : 'min-h-11 px-3 text-[14px]',
-                fill ? 'px-1.5' : stretch ? 'lg:shrink-0' : 'shrink',
-                active ? 'bg-segment-active text-ink shadow-card ring-1 ring-line-strong' : 'text-muted',
+                'press inline-flex min-w-0 items-center justify-center gap-1.5 rounded-full font-bold whitespace-nowrap',
+                size === 'sm' ? 'min-h-11 text-[14px]' : 'min-h-11 text-[15px]',
+                fill ? 'px-1' : size === 'sm' ? 'px-3' : 'px-4',
+                fill ? null : stretch ? 'lg:shrink-0' : 'shrink',
+                active ? 'bg-segment-active text-ink shadow-card ring-1 ring-line' : 'text-muted',
                 divider && 'relative before:absolute before:top-1/4 before:-left-[2.5px] before:h-1/2 before:w-px before:bg-line-strong',
               )}
             >
@@ -181,7 +182,7 @@ export function ChoiceChips<T extends string>({
   const odd = n === 2 && options.length % 2 === 1
   return (
     <fieldset className="min-w-0">
-      <legend id={id} className="mb-2 text-[14px] font-semibold text-ink">
+      <legend id={id} className="mb-2 text-[15px] font-bold text-ink">
         {label}
       </legend>
       <div role="radiogroup" aria-labelledby={id} aria-invalid={error ? true : undefined} className={cx('grid gap-2', grid)}>
@@ -197,10 +198,10 @@ export function ChoiceChips<T extends string>({
               data-testid={o.testId}
               onClick={() => onChange(o.value)}
               className={cx(
-                'press flex w-full min-w-0 items-center rounded-[14px] border leading-snug font-semibold',
-                asTiles ? 'min-h-16 flex-col justify-center gap-1 px-1.5 py-2 text-center text-[13px]' : 'min-h-12 gap-2 px-3.5 py-2 text-left text-[14px]',
+                'press flex w-full min-w-0 items-center rounded-[18px] border-[1.5px] leading-snug font-bold',
+                asTiles ? 'min-h-16 flex-col justify-center gap-1 px-1.5 py-2 text-center text-[14px]' : 'min-h-12 gap-2 px-3.5 py-2 text-left text-[15px]',
                 odd && i === options.length - 1 && 'col-span-2',
-                active ? 'border-action bg-selected text-ink' : 'border-line bg-surface text-ink hoverable',
+                active ? 'border-action bg-selected text-ink' : 'border-transparent bg-surface text-ink hoverable',
               )}
             >
               {Icon ? <Icon size={18} aria-hidden className={cx('shrink-0', active ? 'text-action' : 'text-muted')} /> : null}
@@ -254,7 +255,7 @@ export function TextField({
   const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined
   return (
     <div className={cx('min-w-0', className)}>
-      <label htmlFor={id} className="mb-2 block text-[14px] font-semibold text-ink">
+      <label htmlFor={id} className="mb-2 block text-[15px] font-bold text-ink">
         {label}
         {optional ? <span className="font-medium text-muted"> (opcional)</span> : null}
       </label>
@@ -272,7 +273,7 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cx(
-          'min-h-14 w-full min-w-0 rounded-[16px] border bg-bg px-4 text-[16px] text-ink placeholder:text-muted',
+          'min-h-14 w-full min-w-0 rounded-[18px] border-[1.5px] bg-bg px-4 text-[17px] text-ink placeholder:text-muted',
           data && 'font-data',
           error ? 'border-err' : 'border-line-strong',
         )}
@@ -314,7 +315,7 @@ export function Switch({
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <span id={id} className="block text-[15px] font-semibold text-ink">
+        <span id={id} className="font-display block text-[16px] font-bold text-ink">
           {label}
         </span>
         {description ? <span className="mt-0.5 block text-[13px] text-muted">{description}</span> : null}
@@ -357,7 +358,7 @@ export function Button({
   disabled,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'quiet'
+  variant?: 'primary' | 'secondary' | 'soft' | 'ghost' | 'quiet'
   size?: 'sm' | 'md' | 'compact' | 'lg'
   icon?: LucideIcon
   busy?: boolean
@@ -366,16 +367,18 @@ export function Button({
 }) {
   const variants = {
     primary: 'btn-primary',
-    secondary: 'border border-line-strong bg-surface text-ink hoverable',
+    secondary: 'border-[1.5px] border-line-strong bg-surface text-ink hoverable',
+    soft: 'bg-action-soft text-action hoverable',
     ghost: 'text-action hoverable',
     quiet: 'bg-subtle text-ink hoverable',
   }
   const sizes = {
-    sm: 'min-h-11 px-3.5 text-[14px] rounded-[14px]',
-    md: 'min-h-12 px-4 text-[15px] rounded-[16px]',
+    sm: 'min-h-11 px-4 text-[15px] rounded-full',
+    md: 'min-h-12 px-5 text-[16px] rounded-[18px]',
     /** alvo de 48px com menos respiro lateral, para dois botões lado a lado no celular */
-    compact: 'min-h-12 px-3 text-[14px] rounded-[16px]',
-    lg: 'min-h-14 px-5 text-[16px] rounded-[18px]',
+    compact: 'min-h-12 px-3 text-[15px] rounded-[18px]',
+    /** ação principal de um cartão: 64px, na zona do polegar */
+    lg: 'min-h-16 px-6 text-[18px] rounded-[22px]',
   }
   const iconSize = size === 'lg' ? 20 : 18
   return (
@@ -385,7 +388,7 @@ export function Button({
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       className={cx(
-        'press inline-flex items-center justify-center gap-2 font-semibold',
+        'press inline-flex items-center justify-center gap-2 font-display font-bold',
         block ? 'w-full py-2 text-center leading-snug' : 'whitespace-nowrap',
         busy ? 'cursor-progress' : 'disabled:opacity-50',
         variants[variant],
@@ -457,9 +460,9 @@ export function SectionHeader({ title, rest, action, id }: { title: string; rest
   const detail = rest?.replace(/^·\s*/, '')
   return (
     <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
-      <h2 id={id} className="min-w-0 flex-1 scroll-mt-24 text-[18px] leading-snug font-bold tracking-tight text-ink">
+      <h2 id={id} className="min-w-0 flex-1 scroll-mt-24 text-[20px] leading-snug font-extrabold tracking-[-0.01em] text-ink">
         {title}
-        {detail ? <span className="block text-[13px] leading-snug font-medium tracking-normal text-muted"> {detail}</span> : null}
+        {detail ? <span className="block font-sans text-[14px] leading-snug font-normal tracking-normal text-muted"> {detail}</span> : null}
       </h2>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -486,13 +489,13 @@ export function PeriodNav({
   nextTestId?: string
   labelTestId?: string
 }) {
-  const arrow = 'press hoverable inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-line bg-surface text-ink'
+  const arrow = 'press hoverable inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface text-ink'
   return (
     <div className="flex w-full items-center gap-2 sm:max-w-[420px]">
       <button type="button" onClick={onPrev} aria-label={prevLabel} data-testid={prevTestId} className={arrow}>
         <ChevronLeft size={20} aria-hidden />
       </button>
-      <p className="min-w-0 flex-1 text-center text-[15px] font-semibold text-ink first-letter:uppercase" aria-live="polite" data-testid={labelTestId}>
+      <p className="font-display min-w-0 flex-1 text-center text-[16px] font-bold text-ink first-letter:uppercase" aria-live="polite" data-testid={labelTestId}>
         {label}
       </p>
       <button type="button" onClick={onNext} aria-label={nextLabel} data-testid={nextTestId} className={arrow}>
@@ -504,10 +507,10 @@ export function PeriodNav({
 
 export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-[20px] border border-dashed border-line-strong px-5 py-8 text-center">
-      <Icon size={28} className="text-action" aria-hidden />
-      <p className="mt-3 text-[16px] font-bold text-ink">{title}</p>
-      <p className="mt-1 max-w-[34ch] text-[14px] text-muted">{text}</p>
+    <div className="flex flex-col items-center rounded-[24px] bg-subtle px-5 py-8 text-center">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-surface"><Icon size={24} className="room-mark" aria-hidden /></span>
+      <p className="font-display mt-3 text-[18px] font-extrabold text-ink">{title}</p>
+      <p className="mt-1 max-w-[34ch] text-[15px] text-muted">{text}</p>
       {action ? <div className="mt-4 w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">{action}</div> : null}
     </div>
   )

@@ -46,7 +46,7 @@ export function FinanceScreen() {
     <div className={cx(!isSolo && tab === 'US' && 'lg:mx-auto lg:max-w-[680px]')}>
       <div className="mb-4">
         {/* título fixo: o mês fica só no seletor abaixo (trocar o mês no título mudava o tamanho e quebrava a linha) */}
-        <Title anchor="Finanças" />
+        <Title anchor="Dinheiro" />
       </div>
       {/* de quem + qual mês: empilhados no celular, lado a lado no computador */}
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
@@ -121,21 +121,21 @@ function CoupleTab({ month, monthLabel, isCurrent, today }: { month: string; mon
       <SectionTabs tab="financas" label="Assunto das contas do casal" options={COUPLE_SECTIONS} value={section} />
       <div className="flex min-w-0 flex-col gap-6">
       {section === 'resumo' ? <>
-      <section className={cx('module p-4 sm:p-6', plan ? '' : 'ledger-ok')} aria-labelledby="encontro" data-testid="balance-card">
-        <p id="encontro" className="text-[12px] font-bold text-muted">
+      <section className={cx('hero p-5 sm:p-7', plan ? '' : 'ledger-ok')} aria-labelledby="encontro" data-testid="balance-card">
+        <p id="encontro" className="font-display room-mark text-[14px] font-extrabold tracking-[0.06em] uppercase">
           Encontro de contas · {monthLabel}
         </p>
-        <p className="mt-3 text-[22px] leading-snug font-bold text-ink" data-testid="balance-sentence">
+        <p className="font-display mt-3 text-[24px] leading-snug font-extrabold text-ink" data-testid="balance-sentence">
           <MoneyText>{sentence}</MoneyText>
         </p>
         <dl className="mt-4 flex flex-col gap-2">
-          <div className="ledger-solid flex items-center justify-between gap-3 rounded-[14px] px-3 py-2.5">
+          <div className="ledger-solid flex items-center justify-between gap-3 rounded-[16px] bg-surface px-3 py-2.5">
             <dt className="flex min-w-0 items-center gap-2 text-[14px] text-ink">
               <CircleCheck size={17} aria-hidden className="text-ok" /> Realizado do casal ({d.balance.confirmedCount} gastos)
             </dt>
             <dd className="font-data shrink-0 text-[15px] font-semibold whitespace-nowrap text-ink">{formatCents(d.balance.confirmedTotalCents)}</dd>
           </div>
-          <div className="ledger-dashed flex items-center justify-between gap-3 rounded-[14px] px-3 py-2.5">
+          <div className="ledger-dashed flex items-center justify-between gap-3 rounded-[16px] bg-surface px-3 py-2.5">
             <dt className="flex min-w-0 items-center gap-2 text-[14px] text-ink">
               <CircleDashed size={17} aria-hidden className="text-warn" /> Previsto até dia {lastDay}
             </dt>

@@ -117,7 +117,7 @@ export function HelpButton({ block = false }: { block?: boolean }) {
       onClick={() => ui.openSheet('sos')}
       aria-label={isSolo ? 'Travei' : 'Pedir ajuda'}
       data-testid="dock-sos"
-      className={cx('press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-err-soft px-3 text-[14px] font-bold text-err', block ? 'min-h-12 w-full' : 'min-h-11')}
+      className={cx('press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-err-soft px-3.5 text-[15px] font-bold text-err', block ? 'min-h-12 w-full' : 'min-h-11')}
     >
       <LifeBuoy size={18} aria-hidden />
       {isSolo ? 'Travei' : 'Ajuda'}
@@ -137,7 +137,7 @@ export function MenuButton({ block = false }: { block?: boolean }) {
       aria-haspopup="dialog"
       data-testid="menu-open"
       className={cx(
-        'press hoverable inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-[14px] font-bold',
+        'press hoverable inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full bg-surface px-3.5 text-[15px] font-bold',
         block && 'min-h-12 w-full',
         me.energy === 'OVERLOAD' ? 'text-err' : 'text-ink',
       )}
@@ -151,9 +151,9 @@ export function MenuButton({ block = false }: { block?: boolean }) {
 /** Barra de cima (celular e tablet): marca, estado do salvamento, ajuda e "Você" */
 export function TopBar() {
   return (
-    <header className="safe-top sticky top-0 z-30 border-b border-line bg-bg lg:hidden">
-      <div className="mx-auto flex max-w-[720px] items-center gap-1.5 px-4 py-2">
-        <span className="mr-auto min-w-0 truncate text-[19px] font-extrabold tracking-tight text-ink">
+    <header className="safe-top sticky top-0 z-30 bg-bg lg:hidden">
+      <div className="mx-auto flex max-w-[720px] items-center gap-1.5 px-5 py-2">
+        <span className="font-display mr-auto min-w-0 truncate text-[20px] font-extrabold tracking-[-0.01em] text-ink">
           Ampara<span className="text-action">.</span>
         </span>
         <SyncPill quiet />

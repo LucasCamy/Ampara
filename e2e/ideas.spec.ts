@@ -166,7 +166,7 @@ test('ideias são privadas no mesmo aparelho e o módulo pode ser desligado', as
   // desligar o módulo tira a aba (os dados ficam guardados)
   await goSettings(page, 'casal')
   await page.getByTestId('settings-module-ideas').click()
-  await expect(page.locator('[data-testid="nav-ideias"]:visible, [data-testid="side-ideias"]:visible')).toHaveCount(0)
+  await expect(page.locator('[data-testid="room-cabeca"]:visible, [data-testid="side-ideias"]:visible')).toHaveCount(0)
 })
 
 test('com a IA do PC: soltar organiza sozinho, mostra onde ficou e Desfazer volta para a Caixa', async ({ page, errors }) => {

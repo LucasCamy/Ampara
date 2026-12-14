@@ -16,7 +16,7 @@ test('Solo diário: navegação, entrada, micro-passos e finanças pessoais sem 
   void errors
   await createSolo(page)
   await expect(page.locator('[data-testid="viewer-A"]:visible, [data-testid="viewer-B"]:visible')).toHaveCount(0)
-  await expect(page.locator('[data-testid="nav-nos"]:visible, [data-testid="side-nos"]:visible')).toHaveText('Espaço')
+  await expect(page.locator('[data-testid="room-nos"]:visible, [data-testid="side-nos"]:visible')).toHaveText('Espaço')
   await expect(page.locator('[data-testid="dock-sos"]:visible')).toHaveText('Travei')
   await quick(page, 'task')
   const task = page.getByTestId('sheet-task')

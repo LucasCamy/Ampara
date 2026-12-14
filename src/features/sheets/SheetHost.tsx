@@ -33,7 +33,7 @@ import { ConversationSheet } from './ConversationSheet'
 import { AddSheet, MenuSheet } from './ShellSheets'
 
 const TITLES: Record<SheetKind, { title: string; description: string }> = {
-  add: { title: 'Anotar', description: 'O que você quer guardar?' },
+  add: { title: 'Anotar', description: 'O que está na cabeça?' },
   menu: { title: 'Você', description: 'Quem usa, sua bateria e o aparelho.' },
   quickCapture: { title: 'Captura livre', description: 'Escreva ou dite uma frase. Confira o que foi entendido antes de salvar.' },
   unstuck: { title: 'Travei', description: 'Um começo pequeno, sem cobrança.' },

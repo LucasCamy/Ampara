@@ -1,38 +1,50 @@
 /*
  * Ampara · tokens.css
  * Fonte única de cor, raio, sombra, tipografia e motion.
- * Contraste calculado em DESIGN.md (todas as combinações usadas passam WCAG AA).
+ * Direção visual "Uma coisa por vez" (docs/10-redesign-visual.md): papel quente, tinta quase preta,
+ * um acento de ação (índigo) e quatro salas com cor própria. Contraste dos pares de texto: WCAG AA.
  */
 
 :root {
   color-scheme: light;
 
-  /* Superfícies · Calma Orgânica */
-  --bg: #f7f6f2;
+  /* Superfícies · papel quente */
+  --bg: #f7f3ec;
   --surface: #ffffff;
-  --subtle: #eef1f6;
+  --subtle: #efe9df;
   /* item ativo de menus segmentados: sempre mais claro que o trilho (--subtle) */
   --segment-active: #ffffff;
-  --selected: #e3ece8;
-  --night: #0f172a;
-  --on-night: #f1f5f9;
+  --selected: #e9e7fb;
+  --night: #1f1b2d;
+  --on-night: #f7f3ec;
 
   /* Texto e linhas */
-  --ink: #0f172a;
-  --muted: #526077;
-  --line: rgb(15 23 42 / 0.1);
-  --line-strong: rgb(15 23 42 / 0.22);
+  --ink: #1f1b2d;
+  --muted: #5f5a70;
+  --line: rgb(31 27 45 / 0.1);
+  --line-strong: rgb(31 27 45 / 0.24);
 
   /* Ação e foco (único acento) */
-  --action: #25634b;
-  --action-hover: #1d4f3c;
+  --action: #4338ca;
+  --action-hover: #3730a3;
+  --action-soft: #e9e7fb;
   --on-action: #ffffff;
-  --focus: #25634b;
+  --focus: #4338ca;
 
   /* Identidade das pessoas e do casal */
-  --partner-a: #2b5b84;
-  --partner-b: #9e4730;
-  --couple: #5b4b8a;
+  --partner-a: #1e5a8c;
+  --partner-b: #962b55;
+  --couple: #6b3fa0;
+
+  /* Salas: a cor diz onde você está, nunca o que fazer nem se deu certo */
+  --room-agora: #ffe4d2;
+  --room-agora-mark: #9a3f17;
+  --room-nos: #fbdde7;
+  --room-nos-mark: #962b55;
+  --room-cabeca: #dce9f7;
+  --room-cabeca-mark: #1e5a8c;
+  --room-eu: #d6efe7;
+  --room-eu-mark: #17614d;
 
   /* Identificação dos itens de Cuidados: fill = cartão feito, mark = ícone. Sem verde, âmbar ou vermelho */
   --care-azul-fill: #bfdcff;
@@ -45,34 +57,36 @@
   --care-magenta-mark: #82318f;
   --care-rosa-fill: #ffcfe3;
   --care-rosa-mark: #9d2f66;
-  --care-ardosia-fill: #d3dbe8;
+  --care-ardosia-fill: #d8dde8;
   --care-ardosia-mark: #3d4f6e;
   /* Texto sobre qualquer fill, nos dois temas */
-  --care-on: #0a0f1d;
+  --care-on: #1f1b2d;
 
   /* Estados semânticos (exclusivos) */
-  --state-ok: #1e6b45;
-  --state-ok-soft: #e8f3ec;
-  --state-warn: #8c5311;
-  --state-warn-soft: #fbf3e6;
+  --state-ok: #1e7a46;
+  --state-ok-soft: #e3f4ea;
+  --state-warn: #8a5300;
+  --state-warn-soft: #fcf1dc;
   --state-err: #b42318;
-  --state-err-soft: #fbecea;
+  --state-err-soft: #fce9e7;
 
-  /* Overlay e elevação */
-  --overlay: rgb(15 23 42 / 0.42);
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 6px 20px rgb(15 23 42 / 0.06);
-  --shadow-float: 0 10px 34px rgb(15 23 42 / 0.16), 0 2px 6px rgb(15 23 42 / 0.08);
+  /* Overlay e elevação: quase sem sombra, separação por fundo */
+  --overlay: rgb(31 27 45 / 0.45);
+  --shadow-card: 0 1px 2px rgb(31 27 45 / 0.04);
+  --shadow-float: 0 12px 32px rgb(31 27 45 / 0.16), 0 2px 6px rgb(31 27 45 / 0.06);
   --elev-border: transparent;
 
   /* Forma */
-  --radius-module: 28px;
-  --radius-card: 20px;
-  --radius-control: 14px;
+  --radius-module: 32px;
+  --radius-card: 24px;
+  --radius-control: 16px;
   --radius-pill: 999px;
 
-  /* Tipografia */
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-data: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Tipografia: Nunito arredondada nos títulos e controles, Atkinson Hyperlegible no texto corrido */
+  --font-display: 'Nunito', ui-rounded, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* números: mesma família dos títulos, com algarismos de largura fixa */
+  --font-data: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -84,40 +98,54 @@
   --dur-exit: 170ms;
 }
 
-/* Fontes locais para escolher a leitura mais confortável neste aparelho. */
+/* Fontes locais para escolher a leitura mais confortável neste aparelho: a escolhida vale para tudo. */
 :root[data-font='lexend'] {
+  --font-display: 'Lexend', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Lexend', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-data: 'Lexend', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root[data-font='atkinson'] {
+  --font-display: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-data: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Noite Serena · tema escuro explícito */
+/* Noite quente · tema escuro explícito */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0a0f1d;
-  --surface: #131b2e;
-  --subtle: #1c2740;
-  --segment-active: #2c3a5a;
-  --selected: #1e352f;
-  --night: #f1f5f9;
-  --on-night: #0a0f1d;
+  --bg: #14121c;
+  --surface: #1e1b29;
+  --subtle: #272335;
+  --segment-active: #3a344f;
+  --selected: #2c2a52;
+  --night: #f4f1ea;
+  --on-night: #14121c;
 
-  --ink: #f1f5f9;
-  --muted: #94a3b8;
-  --line: rgb(241 245 249 / 0.12);
-  --line-strong: rgb(241 245 249 / 0.26);
+  --ink: #f4f1ea;
+  --muted: #b5b0c4;
+  --line: rgb(244 241 234 / 0.12);
+  --line-strong: rgb(244 241 234 / 0.28);
 
-  --action: #4ade80;
-  --action-hover: #6ee7a0;
-  --on-action: #062819;
-  --focus: #4ade80;
+  --action: #a5b4fc;
+  --action-hover: #c7d2fe;
+  --action-soft: #2c2a52;
+  --on-action: #14121c;
+  --focus: #a5b4fc;
 
-  --partner-a: #7dd3fc;
-  --partner-b: #fda4af;
+  --partner-a: #9cc7f0;
+  --partner-b: #f9a8c6;
   --couple: #c4b5fd;
+
+  --room-agora: #4a2a1c;
+  --room-agora-mark: #ffb892;
+  --room-nos: #47202f;
+  --room-nos-mark: #f9a8c6;
+  --room-cabeca: #1d3148;
+  --room-cabeca-mark: #9cc7f0;
+  --room-eu: #173a31;
+  --room-eu-mark: #8fdcc3;
 
   --care-azul-fill: #8cc4ff;
   --care-azul-mark: #8cc4ff;
@@ -129,20 +157,21 @@
   --care-magenta-mark: #e7a6ef;
   --care-rosa-fill: #ff9fc6;
   --care-rosa-mark: #ff9fc6;
-  --care-ardosia-fill: #b4c2da;
-  --care-ardosia-mark: #b4c2da;
+  --care-ardosia-fill: #c3cbdb;
+  --care-ardosia-mark: #c3cbdb;
+  --care-on: #14121c;
 
-  --state-ok: #4ade80;
-  --state-ok-soft: #12291f;
-  --state-warn: #fbbf24;
-  --state-warn-soft: #2a2413;
-  --state-err: #f87171;
-  --state-err-soft: #2e1a1f;
+  --state-ok: #6ee7a0;
+  --state-ok-soft: #173826;
+  --state-warn: #fbc46b;
+  --state-warn-soft: #3d2c10;
+  --state-err: #fda29b;
+  --state-err-soft: #45191a;
 
-  --overlay: rgb(2 6 16 / 0.66);
+  --overlay: rgb(6 5 10 / 0.66);
   --shadow-card: none;
-  --shadow-float: 0 12px 36px rgb(2 6 16 / 0.5);
-  --elev-border: rgb(241 245 249 / 0.1);
+  --shadow-float: 0 12px 36px rgb(6 5 10 / 0.55);
+  --elev-border: rgb(244 241 234 / 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {

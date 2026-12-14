@@ -30,6 +30,15 @@
   --color-line-strong: var(--line-strong);
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
+  --color-action-soft: var(--action-soft);
+  --color-room-agora: var(--room-agora);
+  --color-room-agora-mark: var(--room-agora-mark);
+  --color-room-nos: var(--room-nos);
+  --color-room-nos-mark: var(--room-nos-mark);
+  --color-room-cabeca: var(--room-cabeca);
+  --color-room-cabeca-mark: var(--room-cabeca-mark);
+  --color-room-eu: var(--room-eu);
+  --color-room-eu-mark: var(--room-eu-mark);
   --color-on-action: var(--on-action);
   --color-focus: var(--focus);
   --color-partner-a: var(--partner-a);
@@ -46,6 +55,7 @@
   --color-current: currentColor;
 
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
   --font-data: var(--font-data);
 
   --radius-module: var(--radius-module);
@@ -66,8 +76,8 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 16px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
@@ -88,6 +98,19 @@
   input::-ms-clear {
     display: none;
   }
+  /* Títulos, botões e controles na letra arredondada; texto corrido na letra de leitura */
+  h1,
+  h2,
+  h3,
+  h4,
+  legend,
+  label,
+  summary,
+  button,
+  [role='radio'],
+  [role='tab'] {
+    font-family: var(--font-display);
+  }
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -102,7 +125,11 @@
   .font-data {
     font-family: var(--font-data);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .font-display {
+    font-family: var(--font-display);
   }
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -118,7 +145,39 @@
   .card {
     background: var(--surface);
     border-radius: var(--radius-card);
-    border: 1px solid var(--line);
+    border: 1px solid var(--elev-border);
+  }
+
+  /* Salas: fundo e marca de cada lugar do app (identidade, nunca estado) */
+  [data-room='agora'] {
+    --room: var(--room-agora);
+    --room-mark: var(--room-agora-mark);
+  }
+  [data-room='nos'] {
+    --room: var(--room-nos);
+    --room-mark: var(--room-nos-mark);
+  }
+  [data-room='cabeca'] {
+    --room: var(--room-cabeca);
+    --room-mark: var(--room-cabeca-mark);
+  }
+  [data-room='eu'] {
+    --room: var(--room-eu);
+    --room-mark: var(--room-eu-mark);
+  }
+  .room-fill {
+    background: var(--room, var(--subtle));
+  }
+  .room-mark {
+    color: var(--room-mark, var(--action));
+  }
+  .room-dot {
+    background: var(--room-mark, var(--action));
+  }
+  /* cartão principal da sala: fundo da sala, cantos grandes, sem borda */
+  .hero {
+    background: var(--room, var(--surface));
+    border-radius: var(--radius-module);
   }
 
   /* Livro-razão: realizado = sólido, previsto = tracejado */
@@ -134,6 +193,13 @@
   .ledger-err {
     border: 1px solid var(--state-err);
     background: var(--state-err-soft);
+  }
+  /* no cartão principal da sala o estado fica no traço (2px) e no selo; o fundo continua sendo o da sala */
+  .hero:is(.ledger-solid, .ledger-dashed, .ledger-ok, .ledger-err) {
+    border-width: 2px;
+  }
+  .hero.ledger-err {
+    background: var(--room, var(--state-err-soft));
   }
 
 

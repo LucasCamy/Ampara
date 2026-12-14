@@ -82,12 +82,20 @@ export async function closeMenu(page: Page) {
 export const goSection = (page: Page, section: 'compras' | 'juntos' | 'datas' | 'remedios' | 'rotinas' | 'ciclo' | 'resumo' | 'gastos' | 'planos') =>
   page.getByTestId(`section-${section}`).click()
 
+const ROOM_OF = { hoje: 'agora', agenda: 'agora', nos: 'nos', financas: 'nos', ideias: 'cabeca', rotinas: 'eu', ajustes: 'eu' } as const
+const ROOM_SIZE = { agora: 2, nos: 2, cabeca: 1, eu: 2 } as const
+
+/**
+ * Computador: a barra lateral lista todas as telas. Celular: a barra de baixo tem as 4 salas e, dentro da sala,
+ * um seletor com as telas dela (docs/10-redesign-visual.md).
+ */
 export async function goTab(page: Page, tab: 'hoje' | 'agenda' | 'nos' | 'rotinas' | 'financas' | 'ideias' | 'ajustes') {
-  if (tab !== 'ajustes') return visible(page, `nav-${tab}`, `side-${tab}`).click()
-  const side = page.locator('[data-testid="side-ajustes"]:visible')
+  const side = page.locator(`[data-testid="side-${tab}"]:visible`)
   if (await side.count()) return side.click()
-  await openMenu(page)
-  await page.getByTestId('sheet-menu').getByTestId('topbar-settings').click()
+  const room = ROOM_OF[tab]
+  await page.getByTestId(`room-${room}`).click()
+  // o seletor da sala fica no topo, onde o aviso (toast) aparece por alguns segundos: o clique vai direto no botão
+  if (ROOM_SIZE[room] > 1) await page.getByTestId(`nav-${tab}`).dispatchEvent('click')
 }
 
 /** Ajustes é dividido em grupos (Casal, Nuvem, Aparelho, Atalhos) */
@@ -175,6 +183,12 @@ export async function shot(page: Page, name: string, project: string) {
 export async function showTodayFeed(page: Page) {
   const more = page.getByTestId('today-more')
   if ((await more.count()) && (await more.getAttribute('aria-expanded')) === 'false') await more.click()
+}
+
+/** Hoje no celular: abre "Depois, hoje" (próximas horas e sugestão); no computador já está aberto */
+export async function openLater(page: Page) {
+  const toggle = page.locator('[data-testid="later-toggle"]:visible')
+  if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
 }
 
 /** Quem já viu a apresentação (para páginas e aparelhos abertos sem o open()) */

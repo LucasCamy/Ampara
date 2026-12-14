@@ -1,5 +1,5 @@
 import { firstName } from '../../domain/format'
-import { ChevronDown, ChevronUp, Coffee, HandHeart, HeartHandshake, Inbox, LifeBuoy, ListPlus, Sparkles, Sunrise } from 'lucide-react'
+import { CalendarClock, ChevronDown, ChevronUp, Coffee, HandHeart, HeartHandshake, Inbox, LifeBuoy, ListPlus, Sparkles, Sunrise } from 'lucide-react'
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CATEGORIES } from '../../components/categories'
 import { DoseActions, DoseStatus, doseBorder, TaskRow } from '../../components/domain'
@@ -78,19 +78,20 @@ export function TodayScreen() {
   const hiddenCount = filtered.length - focus.length
 
   const header = (
-    <div className="mb-5 flex flex-col gap-2">
-      <Title anchor={`${greeting(now)}, ${firstName(me.displayName)}.`} rest={overload ? 'Só uma coisa por vez.' : undefined} />
+    <div className="mb-6 flex flex-col gap-3">
+      <div>
+        <p className="font-display text-[15px] font-bold text-muted first-letter:uppercase">{now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <Title anchor={`${greeting(now)}, ${firstName(me.displayName)}.`} rest={overload ? 'Só uma coisa por vez.' : undefined} />
+      </div>
       {/* quanto do meu dia já foi; no modo sobrecarga não se mostra conta */}
       {!overload && d.progress.total ? (
-        <div data-testid="day-progress">
-          <p className="text-[14px] text-muted">
-            <span className="font-data font-semibold text-ink">{d.progress.done}</span> de <span className="font-data">{d.progress.total}</span> do seu dia {d.progress.total === 1 ? 'feito' : 'feitos'}
-          </p>
-          <div aria-hidden className="mt-1.5 flex gap-1">
-            {Array.from({ length: d.progress.total }, (_, i) => (
-              <span key={i} className={cx('h-2 min-w-0 flex-1 rounded-full', i < d.progress.done ? 'bg-ink' : 'border border-dashed border-line-strong')} />
-            ))}
+        <div data-testid="day-progress" className="flex items-center gap-3">
+          <div aria-hidden className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-subtle">
+            <div className="room-dot h-full rounded-full" style={{ width: `${Math.round((d.progress.done / d.progress.total) * 100)}%` }} />
           </div>
+          <p className="shrink-0 text-[15px] text-muted">
+            <span className="font-data text-ink">{d.progress.done}</span> de <span className="font-data">{d.progress.total}</span> {d.progress.total === 1 ? 'feito' : 'feitos'}
+          </p>
         </div>
       ) : null}
       {/* atalhos do dia lado a lado, mesma altura */}
@@ -98,25 +99,25 @@ export function TodayScreen() {
         <DayListenButton state={state} viewer={viewer} now={now} />
         {d.inboxCount > 0 ? <Button variant="quiet" size="sm" icon={Inbox} data-testid="today-inbox" onClick={() => ui.openInbox()}><span className="font-data">{d.inboxCount}</span> na Caixa de Entrada</Button> : null}
       </div>
-      {!isSolo ? <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
+      {!isSolo ? <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted">
         <span className="inline-flex items-center gap-1.5">
           {(() => {
             const E = ENERGY[partner.energy]
-            return <E.icon size={16} aria-hidden className={partner.energy === 'OVERLOAD' ? 'text-err' : 'text-muted'} />
+            return <E.icon size={17} aria-hidden className={partner.energy === 'OVERLOAD' ? 'text-err' : 'text-muted'} />
           })()}
           {firstName(partner.displayName)} está com {ENERGY[partner.energy].partner} hoje
         </span>
       </p> : null}
       {!isSolo && partner.energy === 'OVERLOAD' ? (
-        <p data-testid="partner-calm" className="inline-flex items-center gap-2 self-start rounded-[14px] bg-subtle px-3 py-2 text-[14px] font-semibold text-ink">
-          <HeartHandshake size={16} aria-hidden className="text-couple" />
+        <p data-testid="partner-calm" className="inline-flex items-center gap-2 self-start rounded-[16px] bg-subtle px-3.5 py-2.5 text-[15px] font-semibold text-ink">
+          <HeartHandshake size={17} aria-hidden className="text-couple" />
           {firstName(partner.displayName)} ativou o Modo Calmo hoje. Pegue leve nos pedidos.
         </p>
       ) : null}
     </div>
   )
 
-  const now_ = <NowCard next={d.next} overload={overload} />
+  const now_ = <NowCard next={d.next} />
   const helpButton = (
     <Button block variant="secondary" size="lg" icon={LifeBuoy} onClick={() => ui.openSheet('sos')} className="w-full border-err text-err" data-testid="overload-help">
       {isSolo ? 'Travei. Vamos por um passo pequeno' : `Pedir ajuda para ${firstName(partner.displayName)}`}
@@ -269,7 +270,7 @@ export function TodayScreen() {
           </ul>
         )}
         {hiddenCount > 0 ? (
-          <button type="button" onClick={() => setShowAll(true)} className="press hoverable mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-[14px] border border-line px-3 text-[14px] font-semibold text-action">
+          <button type="button" onClick={() => setShowAll(true)} className="press hoverable mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-[18px] bg-subtle px-3 font-display text-[15px] font-bold text-action">
             Ver mais {plural(hiddenCount, 'tarefa de hoje', 'tarefas de hoje')}
           </button>
         ) : null}
@@ -319,18 +320,23 @@ export function TodayScreen() {
         Celular: uma coluna na ordem de prioridade (agora, urgente, foco, ritual, próximas horas, para hoje).
         Computador: à esquerda o que fazer, à direita o contexto. "contents" desfaz as colunas no celular.
       */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="contents lg:flex lg:flex-col lg:gap-6">
           <div className="order-1">{now_}</div>
           <div className="order-2 flex flex-col gap-4 empty:hidden">{urgent}</div>
-          <div className="order-3">{focusSection}</div>
-          <div className="order-6 empty:hidden">{soft}</div>
+          <div className="order-4">{focusSection}</div>
+          <div className="order-5 empty:hidden">{soft}</div>
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <div className="order-5">{nextHours}</div>
-          <div className="order-4 empty:hidden"><RitualCard /></div>
-          <div className="order-7 empty:hidden"><SuggestionCard /></div>
-          <div className="order-8 hidden lg:block">
+        <div className="contents lg:flex lg:flex-col lg:gap-6">
+          <div className="order-3 empty:hidden"><RitualCard /></div>
+          {/* "Depois, hoje": no celular fica fechado (uma coisa por vez); no computador é a coluna de contexto */}
+          <div className="order-6">
+            <Later>
+              {nextHours}
+              <div className="empty:hidden"><SuggestionCard /></div>
+            </Later>
+          </div>
+          <div className="order-7 hidden lg:block">
             <Button variant="secondary" icon={LifeBuoy} onClick={() => ui.openSheet('sos')} className="w-full border-err text-err">
               {isSolo ? 'Travei' : `Pedir ajuda para ${firstName(partner.displayName)}`}
             </Button>
@@ -341,26 +347,52 @@ export function TodayScreen() {
   )
 }
 
-function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; overload: boolean }) {
+/** O que pode esperar fica fechado no celular, com um resumo; abre num toque */
+function Later({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section aria-label="Depois, hoje" data-testid="later">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="depois-hoje"
+        data-testid="later-toggle"
+        className="press flex min-h-[72px] w-full items-center gap-3 rounded-[24px] bg-subtle px-5 text-left lg:hidden"
+      >
+        <CalendarClock size={22} aria-hidden className="room-mark shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[18px] font-extrabold text-ink">Depois, hoje</span>
+          <span className="block font-sans text-[14px] text-muted">Próximas horas e uma ideia para o dia</span>
+        </span>
+        {open ? <ChevronUp size={22} aria-hidden className="text-muted" /> : <ChevronDown size={22} aria-hidden className="text-muted" />}
+      </button>
+      <div id="depois-hoje" className={cx('flex-col gap-6 lg:flex', open ? 'mt-5 flex' : 'hidden')}>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+function NowCard({ next }: { next: ReturnType<typeof nextAction> }) {
   const now = useNow()
   const meds = useData((s) => s.meds)
-  const big = overload ? 'lg' : 'md'
   if (next.kind === 'dose') {
     const { med, log, view } = next.dose
     const days = stockDaysLeft(med)
     return (
-      <section className={cx('module p-4 sm:p-6', doseBorder(view))} aria-labelledby="agora-title" data-testid="now-card">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <p className="text-[12px] font-bold text-muted">Agora · próxima ação</p>
+      <section data-room="agora" className={cx('hero now-hero p-5 sm:p-7', doseBorder(view))} aria-labelledby="agora-title" data-testid="now-card">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="font-display room-mark text-[14px] font-extrabold tracking-[0.06em] uppercase">Agora · <span className="font-data">{log.scheduledTime}</span></p>
           <DoseStatus dose={next.dose} now={now} />
         </div>
-        <div className="mt-2.5 flex items-start gap-3">
+        <div className="mt-4 flex items-start gap-3">
           <IdentityIcon color={careLook(med, Object.values(meds)).color} icon={CARE_ICON_MAP[careLook(med).icon]} />
           <div className="min-w-0">
-            <h2 id="agora-title" className="text-[18px] leading-tight font-bold text-ink sm:text-[20px]">
-              <span className="font-data">{log.scheduledTime}</span> · {med.name}
+            <h2 id="agora-title" className="text-[26px] leading-[1.15] font-extrabold tracking-[-0.01em] text-ink sm:text-[30px]">
+              {med.name}
             </h2>
-            <p className="mt-1 text-[13px] text-muted sm:text-[14px]">
+            <p className="mt-1 text-[15px] text-ink/80">
               {med.dosage}
               {med.stockCount !== null ? (
                 <>
@@ -371,8 +403,8 @@ function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; over
             </p>
           </div>
         </div>
-        <div className="mt-3">
-          <DoseActions dose={next.dose} size={big} />
+        <div className="mt-5">
+          <DoseActions dose={next.dose} size="lg" stack />
         </div>
       </section>
     )
@@ -380,19 +412,19 @@ function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; over
   if (next.kind === 'event') {
     const { event, minutesUntil } = next
     return (
-      <section className="module ledger-dashed p-4 sm:p-6" data-testid="now-card">
-        <p className="text-[12px] font-bold text-muted">Agora · próxima ação</p>
-        <div className="mt-3 flex items-start gap-3">
+      <section data-room="agora" className="hero now-hero ledger-dashed p-5 sm:p-7" data-testid="now-card">
+        <p className="font-display room-mark text-[14px] font-extrabold tracking-[0.06em] uppercase">Agora · próximo compromisso</p>
+        <div className="mt-4 flex items-start gap-3">
           <IdentityIcon color={EVENT_COLOR[event.kind]} icon={EVENT_ICON[event.kind]} />
           <div>
-            <h2 className="text-[20px] leading-tight font-bold text-ink">{event.title}</h2>
-            <p className="mt-1 text-[14px] text-muted">
+            <h2 className="text-[26px] leading-[1.15] font-extrabold text-ink">{event.title}</h2>
+            <p className="mt-1 text-[15px] text-ink/80">
               <span className="font-data">
                 {event.start} a {event.end}
               </span>{' '}
               · {minutesUntil > 0 ? `começa em ${minutesUntil} min` : 'acontecendo agora'}
             </p>
-            {event.location ? <p className="mt-1 text-[14px] break-words text-muted">{event.location}</p> : null}
+            {event.location ? <p className="mt-1 text-[15px] break-words text-ink/80">{event.location}</p> : null}
           </div>
         </div>
       </section>
@@ -400,8 +432,8 @@ function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; over
   }
   if (next.kind === 'task') {
     return (
-      <section className="module p-4 sm:p-6" data-testid="now-card">
-        <p className="mb-3 text-[12px] font-bold text-muted">Agora · próxima ação</p>
+      <section data-room="agora" className="hero now-hero p-5 sm:p-7" data-testid="now-card">
+        <p className="font-display room-mark mb-4 text-[14px] font-extrabold tracking-[0.06em] uppercase">Agora · próxima ação</p>
         <ul>
           <TaskRow task={next.task} />
         </ul>
@@ -409,12 +441,12 @@ function NowCard({ next, overload }: { next: ReturnType<typeof nextAction>; over
     )
   }
   return (
-    <section className="module p-4 sm:p-6" data-testid="now-card">
-      <p className="text-[12px] font-bold text-muted">Agora · próxima ação</p>
-      <p className="mt-3 flex items-center gap-2 text-[18px] font-bold text-ink">
-        <Sparkles size={20} aria-hidden className="text-action" /> Nada urgente para agora.
+    <section data-room="agora" className="hero now-hero p-5 sm:p-7" data-testid="now-card">
+      <p className="font-display room-mark text-[14px] font-extrabold tracking-[0.06em] uppercase">Agora · próxima ação</p>
+      <p className="font-display mt-3 flex items-center gap-2 text-[24px] font-extrabold text-ink">
+        <Sparkles size={24} aria-hidden className="room-mark" /> Nada urgente para agora.
       </p>
-      <p className="mt-1 text-[14px] text-muted">Aproveite o respiro.</p>
+      <p className="mt-1 text-[16px] text-ink/80">Aproveite o respiro.</p>
     </section>
   )
 }
@@ -535,7 +567,7 @@ function TodayFeed({ children }: { children: ReactNode }) {
           aria-expanded={open}
           aria-controls="para-hoje-lista"
           data-testid="today-more"
-          className="press hoverable mt-3 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-[14px] border border-line px-3 text-[14px] font-semibold text-action"
+          className="press hoverable mt-3 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-[18px] bg-subtle px-3 font-display text-[15px] font-bold text-action"
         >
           {open ? <ChevronUp size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
           {open ? 'Mostrar menos' : `Mais para hoje (${hidden})`}

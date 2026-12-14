@@ -15,7 +15,7 @@ export function ReadingSection() {
         value={font}
         onChange={ui.setReadingFont}
         options={[
-          { value: 'jakarta', label: 'Plus Jakarta Sans', hint: 'Fonte padrão do Ampara', testId: 'reading-font-jakarta' },
+          { value: 'jakarta', label: 'Nunito e Atkinson', hint: 'Padrão do Ampara: títulos redondos, texto fácil de ler', testId: 'reading-font-jakarta' },
           { value: 'lexend', label: 'Lexend', hint: 'Formas abertas e mais espaço', testId: 'reading-font-lexend' },
           { value: 'atkinson', label: 'Atkinson Hyperlegible', hint: 'Letras com formas distintas', testId: 'reading-font-atkinson' },
         ]}

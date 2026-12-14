@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useIsDesktop } from '../../components/Sheet'
 import { Button, Segmented, Title } from '../../components/ui'
-import { ChevronDown, MessageCircleQuestion, MessagesSquare, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, Inbox, MessageCircleQuestion, MessagesSquare, SlidersHorizontal } from 'lucide-react'
 import { ui } from '../../store/ui'
 import type { IdeaNature } from '../../domain/ideas'
 import { IDEA_NATURES } from '../../domain/ideas'
@@ -51,6 +51,19 @@ export function IdeasScreen() {
       {/* escondido em vez de desmontado: o que está sendo escrito não se perde ao espiar outro assunto */}
       <div className="flex flex-col gap-3" hidden={section !== 'escrever'}>
         <CaptureBox />
+        {inbox.count > 0 ? (
+          // o que ficou solto aparece como o próximo passo da sala, com um botão só
+          <section className="hero p-5 sm:p-6" aria-labelledby="ideias-soltas" data-testid="ideas-inbox-hero">
+            <p className="font-display room-mark flex items-center gap-2 text-[14px] font-extrabold tracking-[0.06em] uppercase">
+              <Inbox size={18} aria-hidden /> Caixa de entrada
+            </p>
+            <h2 id="ideias-soltas" className="mt-2 text-[26px] leading-tight font-extrabold text-ink">
+              <span className="font-data">{inbox.count}</span> {inbox.count === 1 ? 'coisa solta' : 'coisas soltas'}
+            </h2>
+            <p className="mt-1 text-[16px] text-ink/80">Separar leva poucos minutos. Uma de cada vez.</p>
+            <Button block variant="primary" size="lg" className="mt-4" onClick={() => ui.setSection('ideias', 'caixa')} data-testid="ideas-inbox-go">Separar agora</Button>
+          </section>
+        ) : null}
         <Button block variant="secondary" icon={MessagesSquare} onClick={() => ui.openSheet('conversation')} data-testid="ideas-chat">Conversar sobre uma ideia</Button>
       </div>
 
@@ -68,7 +81,7 @@ export function IdeasScreen() {
             ]}
           />
           <details className="group" data-testid="ideas-filters">
-            <summary className="press hoverable flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-[14px] border border-line px-3 text-[14px] font-semibold text-ink">
+            <summary className="press hoverable flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-[18px] bg-subtle px-4 text-[15px] font-bold text-ink">
               <span className="flex min-w-0 items-center gap-2">
                 <SlidersHorizontal size={16} aria-hidden className="shrink-0 text-muted" />
                 {filtered ? 'Filtro ligado' : 'Filtrar'}

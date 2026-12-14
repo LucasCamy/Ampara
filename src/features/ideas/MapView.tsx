@@ -72,6 +72,8 @@ export function MapView({ tree, data, owner }: { tree: AreaNode[]; data: IdeaDat
 
   return (
     <div className="module flex flex-col gap-3 p-3 sm:p-4" data-testid="ideas-map">
+      {/* zoom fora do desenho: em tela estreita os botões por cima cobriam ideias */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
       <nav aria-label="Onde você está no mapa" className="flex min-h-11 flex-wrap items-center gap-1 text-[14px] font-semibold">
         <button type="button" onClick={() => enterArea(null)} className={cx('press hoverable min-h-11 rounded-[12px] px-2', area ? 'text-action' : 'text-ink')} aria-current={area ? undefined : 'page'} data-testid="map-crumb-root">Todas as áreas</button>
         {area ? (
@@ -81,6 +83,12 @@ export function MapView({ tree, data, owner }: { tree: AreaNode[]; data: IdeaDat
           </>
         ) : null}
       </nav>
+        <div className="flex gap-1">
+          <IconButton label="Aproximar" onClick={() => zoom(1.25)}><Plus size={18} aria-hidden /></IconButton>
+          <IconButton label="Afastar" onClick={() => zoom(0.8)}><Minus size={18} aria-hidden /></IconButton>
+          <IconButton label="Centralizar" onClick={reset}><LocateFixed size={18} aria-hidden /></IconButton>
+        </div>
+      </div>
 
       <div className="relative">
         <svg
@@ -122,11 +130,6 @@ export function MapView({ tree, data, owner }: { tree: AreaNode[]; data: IdeaDat
             {layout.nodes.map((n) => <Node key={n.id} node={n} onActivate={() => activate(n)} />)}
           </g>
         </svg>
-        <div className="absolute right-2 bottom-2 flex gap-1">
-          <IconButton label="Aproximar" onClick={() => zoom(1.25)}><Plus size={18} aria-hidden /></IconButton>
-          <IconButton label="Afastar" onClick={() => zoom(0.8)}><Minus size={18} aria-hidden /></IconButton>
-          <IconButton label="Centralizar" onClick={reset}><LocateFixed size={18} aria-hidden /></IconButton>
-        </div>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -142,7 +145,7 @@ export function MapView({ tree, data, owner }: { tree: AreaNode[]; data: IdeaDat
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="press hoverable grid size-11 place-items-center rounded-[14px] border border-line bg-surface text-ink">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="press hoverable grid size-11 place-items-center rounded-full bg-subtle text-ink">
       {children}
     </button>
   )

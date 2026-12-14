@@ -1,4 +1,4 @@
-import { at, expect, goTab, noHorizontalOverflow, PASSWORDS, setEnergy, skipTour, test, type Page, goSection } from './fixtures'
+import { at, expect, goTab, noHorizontalOverflow, PASSWORDS, setEnergy, skipTour, test, type Page, goSection, openLater } from './fixtures'
 
 async function solo(page: Page) {
   await at(page, '10:00')
@@ -38,6 +38,7 @@ test('uma sugestão por vez, nenhuma em sobrecarga e dispensa persistida', async
   await expect(card).toHaveCount(0)
   await setEnergy(page, 'MEDIUM')
   await expect(card).toHaveCount(1)
+  await openLater(page)
   await card.getByTestId('suggestion-dismiss').click()
   await expect(card).toHaveCount(0)
   await page.reload()

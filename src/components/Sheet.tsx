@@ -246,7 +246,7 @@ function SheetFrame({ onClose, title, description, children, footer, testId }: S
         role="dialog"
         aria-modal={present ? 'true' : undefined}
         aria-labelledby={present ? 'sheet-title' : undefined}
-        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] border border-line bg-surface shadow-float lg:max-h-[86dvh] lg:w-[560px] lg:rounded-[28px]"
+        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-[32px] bg-surface shadow-float lg:max-h-[86dvh] lg:w-[560px] lg:rounded-[32px]"
         initial={{ transform: hidden, opacity: desktop ? 0 : 1 }}
         animate={{ transform: shown, opacity: 1, transition: enter }}
         exit={{ transform: hidden, opacity: desktop ? 0 : 1, transition: exit }}
@@ -265,10 +265,10 @@ function SheetFrame({ onClose, title, description, children, footer, testId }: S
           </div>
           <div className="flex items-start justify-between gap-3 px-5 pt-1 pb-2 lg:px-6 lg:pt-5">
             <div className="min-w-0 pt-2">
-              <h2 id={present ? 'sheet-title' : undefined} className="text-[20px] leading-tight font-bold tracking-tight text-ink">
+              <h2 id={present ? 'sheet-title' : undefined} className="text-[24px] leading-tight font-extrabold tracking-[-0.01em] text-ink">
                 {title}
               </h2>
-              {description ? <p className="mt-1 text-[14px] text-muted">{description}</p> : null}
+              {description ? <p className="mt-1 text-[15px] text-muted">{description}</p> : null}
             </div>
             <button
               type="button"
